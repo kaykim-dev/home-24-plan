@@ -902,13 +902,13 @@ export function buildHouse(scene, T, V) {
   { const g = grp(2690, 3255, 'E'); cabinet(g, 1829, 700, 0, 1880, { color: T.fridge, doors: 3, handle: 'none', toe: 0, gloss: !T.fridgeWood, wood: !!T.fridgeWood });
     for (const y of [2341 + 600, 2341 + 1210, 2341 + 1820]) B(3040, y - 30, 3062, y - 15, 700, 1500, T.khandle === 'brass' ? M('#b8955a', { rough: .3, metal: .9 }) : METAL(), 4);
     cabinet(grp(2690, 3255, 'E'), 1829, 700, 1880, CEIL - 1880, { color: T.upper || T.kup, doors: 3, handle: 'none', toe: 0 }); }
-  // 12/10 케이: 복도 빈 자리에 아일랜드 넣어 보기(시안, 기본 꺼짐). 주소에 ?island=x1,y1,x2,y2(mm)를 붙이면 켜짐. 뒤 150은 의자 쪽 상판 튀어나옴
+  // 12/10 케이: 복도 빈 자리에 아일랜드 넣어 보기(시안, 기본 꺼짐). 주소에 ?island=x1,y1,x2,y2[,상판 돌출](mm). 12/11 케이: 상판을 거실 쪽으로 더 내밀어 좁아도 앉을 수 있게(기본 150)
   { const isl = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('island') : null;
-    if (isl) { const [x1, y1, x2, y2] = isl.split(',').map(Number), W = x2 - x1, OV = 150, D = y2 - y1 - OV;
+    if (isl) { const [x1, y1, x2, y2, ovq] = isl.split(',').map(Number), W = x2 - x1, OV = ovq || 150, D = y2 - y1 - OV;
       const g = grp((x1 + x2) / 2, y1 + D / 2, 'N'); cabinet(g, W, D, 0, 870, { color: K, doors: Math.max(2, Math.round(W / 450)), handle: kH, wood: kWood });
       countertop(x1 - 10, y1 - 10, x2 + 10, y2, 870, T.ctop);
       const sm = M(T.table, { tex: 'grain' }), lg = METAL();
-      for (const sx of [x1 + W * 0.3, x1 + W * 0.7]) { const sy = y2 + 60; cyl(sx, sy, 0, 640, 18, 18, lg); cyl(sx, sy, 640, 700, 175, 175, sm); } } }
+      for (const sx of [x1 + W * 0.3, x1 + W * 0.7]) { const sy = y2 - Math.min(OV, 250) + 160; cyl(sx, sy, 0, 640, 18, 18, lg); cyl(sx, sy, 640, 700, 175, 175, sm); } } }
   // 주방 창 블라인드
   for (let i = 0; i < 12; i++) B(2920, 190, 3800, 205, 1800 + i * 20, 1805 + i * 20, M('#f6f4ef', { rough: 0.8 }));
 
