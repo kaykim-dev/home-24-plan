@@ -8,7 +8,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 RectAreaLightUniformsLib.init();
-import { buildHouse, LABELS, CEIL_ONLY, OUTSIDE, LIGHT_PLAN, audit, preloadReal, KIDS, KIDS_PLANS } from './house.js?v=81';
+import { buildHouse, LABELS, CEIL_ONLY, OUTSIDE, LIGHT_PLAN, audit, preloadReal, KIDS, KIDS_PLANS } from './house.js?v=82';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { CONCEPTS, VIEWS, VIEW_ORDER } from './concepts.js?v=49';
 
@@ -244,7 +244,7 @@ function renderKids() {
   for (const [r, title] of [['kc', '주방 시안'], ['lv', '거실 시안'], ['jm', '중문 시안'], ['k1', '아이방 1 배치'], ['k2', '아이방 2 배치']]) {
     const row = document.createElement('div'); row.className = 'krow'; row.innerHTML = `<span>${title}</span>`;
     for (const [key, [name]] of Object.entries(KIDS_PLANS[r])) { const b = document.createElement('button'); b.innerHTML = `<b>${key}</b> ${name}`; b.classList.toggle('on', KIDS[r] === key);
-      b.onclick = () => { KIDS[r] = key; renderKids(); const u = new URL(location.href); u.searchParams.set(r, key); u.searchParams.delete('v'); if (r === 'kc') u.searchParams.delete('kitchen'); if (r === 'lv') u.searchParams.delete('living'); history.replaceState(null, '', u); setConcept(CONCEPTS.indexOf(current)); setTimeout(() => goView(r === 'kc' ? 'klineTop' : r === 'lv' ? 'livTop' : r === 'jm' ? 'jungmunTop' : r === 'k1' ? 'kids1Top' : 'kids2Top'), 80); };
+      b.onclick = () => { KIDS[r] = key; if (r === 'kc' && key === 'D') KIDS.jm = 'E'; renderKids(); const u = new URL(location.href); u.searchParams.set(r, key); if (r === 'kc' && key === 'D') u.searchParams.set('jm', 'E'); u.searchParams.delete('v'); if (r === 'kc') u.searchParams.delete('kitchen'); if (r === 'lv') u.searchParams.delete('living'); history.replaceState(null, '', u); setConcept(CONCEPTS.indexOf(current)); setTimeout(() => goView(r === 'kc' ? 'klineTop' : r === 'lv' ? 'livTop' : r === 'jm' ? 'jungmunTop' : r === 'k1' ? 'kids1Top' : 'kids2Top'), 80); };
       row.appendChild(b); }
     const n = document.createElement('p'); n.className = 'knote'; n.textContent = `${KIDS[r]}안: ${KIDS_PLANS[r][KIDS[r]][1]}`; row.appendChild(n);
     bar.appendChild(row);

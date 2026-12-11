@@ -11,7 +11,7 @@ const TY2 = 2341 - KFS, FY2 = 4170 - KFS;
 // 12/11~12 케이 주방·거실 시안(버튼, 중문·아이방 시안처럼). 값은 buildHouse 시작 때 KIDS.kc / KIDS.lv에서 읽음
 //   주방 A 지금 안 / B 일자(냉장고장 서쪽 벽 창 쪽 끝, 조리대 동쪽 한 줄, 식탁 주방 끝) / C 손그림 ㄱ자(창 벽 전체 냉장고장, 서쪽 싱크·조리대·인덕션 + 연장 아일랜드, 식탁 동쪽)
 //   거실 A 지금 안 / B 세탁기 거실 창가 동쪽(문 서쪽) + 거실 식탁·아기 책장·서재 책장 뺌 + 소파 2,900×1,350
-let KLINE = false, KL2 = false, KNEW = false, LIVNEW = false;
+let KLINE = false, KL2 = false, KLD = false, KNEW = false, LIVNEW = false;
 const ISLQ = (() => { const v = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('island') : null; return v === null ? 'table' : v; })(); // 12/11 케이 "여기에 넣어줘": 기본 = 식탁 1,600×800 안. ?island=bar = 아일랜드 안, ?island=0 = 없음 // 'table' = 지금 쓰는 식탁 1,600×800을 아일랜드 자리로
 let root;
 export const CEIL_ONLY = [];
@@ -29,6 +29,7 @@ export const KIDS_PLANS = {
     A: ['지금 안', '냉장고장은 서쪽 벽 가운데, 싱크는 창 아래 ㄱ자, 식탁(1,600×800)은 냉장고장 끝 복도 쪽.'],
     B: ['일자 주방', '냉장고·냉동고·김치냉장고장을 서쪽 벽 창 쪽 끝으로 밀고, 조리대는 동쪽 한 줄(싱크를 창 쪽 끝으로), 홈카페장은 냉장고장 뒤, 식탁은 세로로 주방 끝 가운데(벽 벤치 + 양 끝 의자). 냉장고 앞 81cm, 식탁 옆~욕실 벽 73cm. 창은 왼쪽 14cm만 가림.'],
     C: ['손그림 ㄱ자 + 연장 아일랜드', '창 벽 전체를 냉장고장으로 막고(슬림장 28cm + 냉장고·냉동고·김치냉장고 61cm씩), 서쪽 긴 벽에 싱크→조리대→인덕션, 끝에서 꺾인 연장 아일랜드 1.3m, 식탁은 동쪽. 조리대 바로 앞 냉장고 문이 상판에 걸려 조리대를 54cm 띄움. 조리대~식탁 66cm, 식탁 끝이 아이방2 문 앞 17cm 걸침. 홈카페장 자리 없음.'],
+    D: ['조리대 길게 쭉(중문 E안과 같이)', '중문을 거실 쪽 벽(E안)으로 옮기면 지금 중문 쪽이 벽이 되니, 끝에서 꺾던 연장 아일랜드를 없애고 서쪽 조리대를 복도 쪽으로 쭉 뺌(약 3.5m, 벽 끝을 지난 80cm는 아일랜드처럼 섬). 그 끝 서쪽에 30cm 돌출 + 바 의자 2. 주방 들어가는 길이 조리대와 식탁 사이(66cm)로 바로 열림, 조리대 끝 옆 복도 1.3m, 아이방1 문 앞 통로 79cm. 냉장고장·식탁은 C안과 같음.'],
   },
   lv: {
     A: ['지금 안', '세탁기는 안방 확장 끝 세탁 부스, 거실 창가 다이닝 소파, 동쪽 벽 아기 책장, 서재 책상 옆 책장.'],
@@ -720,7 +721,7 @@ function readingNook(x1, y1, x2, y2, T) { // 창가 쿠션 벤치 + 책 (앞면 
 }
 
 export function buildHouse(scene, T, V) {
-  KLINE = KIDS.kc === 'B'; KL2 = KIDS.kc === 'C'; KNEW = KLINE || KL2; LIVNEW = KIDS.lv === 'B';
+  KLINE = KIDS.kc === 'B'; KLD = KIDS.kc === 'D'; KL2 = KIDS.kc === 'C' || KLD; KNEW = KLINE || KL2; LIVNEW = KIDS.lv === 'B';
   LABELS[7][0] = LIVNEW ? '거실' : '식탁'; LABELS[8][1] = LIVNEW ? 2500 : 6000; LABELS[8][2] = LIVNEW ? 9900 : 10000; LABELS[10][0] = LIVNEW ? '소파' : '아기 책장'; LABELS[10][1] = LIVNEW ? 2400 : 2900;
   if (root) { scene.remove(root); root.traverse(o => { if (o.geometry) o.geometry.dispose(); }); }
   root = new THREE.Group(); scene.add(root); CEIL_ONLY.length = 0; LIGHT_PLAN.length = 0; WALLS.length = 0; SKY.length = 0;
@@ -936,19 +937,24 @@ export function buildHouse(scene, T, V) {
   // 키큰장 변형
   if (KL2) { // ㄱ자안(12/12 케이 손그림): 창 벽 전체를 냉장고장으로 막고, 서쪽 긴 벽에 싱크→조리대→인덕션, 끝에서 동쪽으로 꺾인 연장 아일랜드, 식탁은 가운데(동쪽)
     // 서쪽 조리대 x2340~2940 y1500~3200 (냉장고 왼쪽 칸 문이 열릴 자리 54cm 띄움) + 꺾인 연장 아일랜드 x2340~3640 y3200~3800
-    cabinet(grp(2640, (1500 + 3200) / 2, 'E'), 3200 - 1500, 600, 0, 870, { color: K, doors: 4, handle: kH, wood: kWood });
+    const yE = KLD ? 4970 : 3200; // D안: 서쪽 조리대를 끝에서 꺾지 않고 복도 쪽으로 쭉(벽 끝 y4170 지나 80cm 더, 아일랜드처럼 섬)
+    cabinet(grp(2640, (1500 + yE) / 2, 'E'), yE - 1500, 600, 0, 870, { color: K, doors: KLD ? 8 : 4, handle: kH, wood: kWood });
+    if (KLD) { // 벽 끝을 지난 부분(y4170~4970): 서쪽(아이방1 문 쪽)으로 30cm 돌출 상판 + 바 의자 2
+      countertop(2330, 1490, 2950, yE, 870, T.ctop); countertop(2040, 4170, 2340, yE, 870, T.ctop);
+      B(2330, 4170, 2340, yE, 0, 870, M(K, { tex: kWood ? 'grainV' : undefined, rough: .5 })); B(2040, yE - 10, 2950, yE, 0, 870, M(T.ctop, { rough: 0.3 })); // 뒤판·끝 옆판
+    } else {
     cabinet(grp(2990, 3500, 'N'), 1300, 600, 0, 870, { color: K, doors: 3, handle: kH, wood: kWood });
-    countertop(2330, 1490, 2950, 3210, 870, T.ctop); countertop(2330, 3200, 3650, 3810, 870, T.ctop);
-    B(2340, 1500, 2352, 3200, 900, 1500, spl);
+    countertop(2330, 1490, 2950, 3210, 870, T.ctop); countertop(2330, 3200, 3650, 3810, 870, T.ctop); }
+    B(2340, 1500, 2352, Math.min(yE, 3960), 900, 1500, spl);
     B(2390, 1560, 2880, 2300, 885, 902, M('#a9b0b6', { rough: 0.35, metal: 0.8 }), 6); B(2410, 1580, 2860, 2280, 880, 903, M('#8e969d', { rough: 0.4, metal: 0.7 }), 10); // 싱크
     { const fm = T.faucet === 'brass' ? M('#b8955a', { rough: .3, metal: .9 }) : METAL(); cyl(2375, 1930, 900, 960, 28, 28, fm); cyl(2375, 1930, 960, 1280, 13, 13, fm); B(2375, 1920, 2580, 1940, 1262, 1280, fm, 4); cyl(2570, 1930, 1220, 1262, 14, 14, fm); }
     B(2940, 2320, 2945, 2920, 100, 860, M(darker(K, .97), { rough: .5 }), 2).userData.skip = true; B(2944, 2350, 2947, 2890, 800, 840, M('#2b2b2b', { rough: .3 }), 3).userData.skip = true; // 식세기(조리대 밑)
     B(2420, 2400, 2780, 2680, 900, 925, M(T.table, { tex: 'grain' }), 8); // 도마(조리대)
     B(2400, 2960, 2860, 3540, 900, 907, M('#111111', { rough: 0.1 }), 4); // 인덕션
     for (const [x, y, r] of [[2540, 3080, 95], [2540, 3370, 80], [2740, 3230, 110]]) { const t = addMesh(new THREE.TorusGeometry(r * S, 0.0015, 4, 40), M('#555')); t.rotation.x = Math.PI / 2; t.position.set(x * S, 0.909, y * S); }
-    cabinet(grp(2515, (1500 + 3800) / 2, 'E'), 3800 - 1500, 350, 1500, CEIL - 1500, { color: T.kup, doors: 5, handle: 'none', toe: 0, wood: !!T.kupWood });
+    { const yU = KLD ? 3960 : 3800; cabinet(grp(2515, (1500 + yU) / 2, 'E'), yU - 1500, 350, 1500, CEIL - 1500, { color: T.kup, doors: KLD ? 6 : 5, handle: 'none', toe: 0, wood: !!T.kupWood }); }
     B(2355, 2960, 2690, 3540, 1480, 1500, M('#cfd2d5', { metal: .6, rough: .3 })); // 후드
-    B(2675, 1510, 2690, 3790, 1490, 1496, M('#fff8e8', { emissive: '#fff1d0', ei: 1.6 })).userData.wall = true;
+    B(2675, 1510, 2690, KLD ? 3950 : 3790, 1490, 1496, M('#fff8e8', { emissive: '#fff1d0', ei: 1.6 })).userData.wall = true;
   }
   if (!KNEW) tallUnit(T, V.tall || 'closed');
   else if (KLINE) { // 일자안: 홈카페 키큰장은 냉장고장 바로 뒤(남쪽) x2340~2840, y2093~3010, 앞면 동쪽
@@ -1005,7 +1011,8 @@ export function buildHouse(scene, T, V) {
         const fabS = M(col, { tex: 'fabric', rough: 0.9, side: true }), walS = M('#4a3527', { tex: 'grain', rough: 0.5, side: true });
         arc(0.245, fabS, 580, 800, 1.9); arc(0.25, walS, 495, 535, 2.5); // 등판(패브릭) + 아래 월넛 팔걸이 띠
         for (const x of [-140, 140]) { const p = addMesh(new THREE.CylinderGeometry(0.012, 0.012, 0.09, 8), wal, g); p.position.set(x * S, 0.515, -0.165); } };
-      if (KG) { shell(x1 - 120, 2000, 'E', '#d6d4cf'); shell(x1 - 120, 2800, 'E', '#6d7076'); }
+      if (KG) { shell(x1 - 120, 2000, 'E', '#d6d4cf'); shell(x1 - 120, 2800, 'E', '#6d7076');
+        if (KLD) { for (const sy of [4430, 4790]) stool(2150, sy); pendant(2450, 4570, 1550, T.pendant || '#e9e2d5', T.pendantStyle || 'dome'); } }
       else if (KL) { shell((x1 + x2) / 2, tN - 120, 'S', '#d6d4cf'); shell((x1 + x2) / 2, tS + 120, 'N', '#6d7076'); }
       else { shell(2600, tS + 120, 'N', '#d6d4cf'); shell(3200, tS + 120, 'N', '#6d7076'); }
       pendant((x1 + x2) / 2, (tN + tS) / 2, 1500, T.pendant || '#e9e2d5', T.pendantStyle || 'dome');
