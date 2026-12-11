@@ -909,8 +909,18 @@ export function buildHouse(scene, T, V) {
     if (isl) { const [x1, y1, x2, y2, ovq] = isl.split(',').map(Number), W = x2 - x1, OV = ovq || 150, D = y2 - y1 - OV;
       const g = grp((x1 + x2) / 2, y1 + D / 2, 'N'); cabinet(g, W, D, 0, 870, { color: K, doors: Math.max(2, Math.round(W / 450)), handle: kH, wood: kWood });
       countertop(x1 - 10, y1 - 10, x2 + 10, y2, 870, T.ctop);
-      const sm = M(T.table, { tex: 'grain' }), lg = METAL();
-      for (const sx of [x1 + W * 0.3, x1 + W * 0.7]) { const sy = y2 - Math.min(OV, 250) + 160; cyl(sx, sy, 0, 640, 18, 18, lg); cyl(sx, sy, 640, 700, 175, 175, sm); } } }
+      // 12/11 케이: 바닥에 박힌 기둥처럼 보이지 않게, 다리 4개(바깥으로 살짝 벌어짐) 원목 바 스툴 + 발받침 링으로
+      const sm = M(T.table, { tex: 'grain', rough: 0.55 }), ring = BLACKMETAL();
+      const up = new THREE.Vector3(0, 1, 0);
+      const stool = (cx, cy) => {
+        const SZ = 650; cyl(cx, cy, SZ - 32, SZ, 168, 178, sm); cyl(cx, cy, SZ - 40, SZ - 32, 120, 120, sm);
+        for (let k = 0; k < 4; k++) { const a = Math.PI / 4 + k * Math.PI / 2, rt = 105, rb = 185;
+          const p0 = new THREE.Vector3((cx + Math.cos(a) * rb) * S, 0, (cy + Math.sin(a) * rb) * S), p1 = new THREE.Vector3((cx + Math.cos(a) * rt) * S, (SZ - 40) * S, (cy + Math.sin(a) * rt) * S);
+          const d = p1.clone().sub(p0), m = addMesh(new THREE.CylinderGeometry(0.014, 0.017, d.length(), 12), sm);
+          m.position.copy(p0.clone().add(p1).multiplyScalar(0.5)); m.quaternion.setFromUnitVectors(up, d.normalize()); }
+        const rz = 250, rr = 185 - (185 - 105) * rz / (SZ - 40); const t = addMesh(new THREE.TorusGeometry(rr * S, 0.006, 8, 40), ring); t.rotation.x = Math.PI / 2; t.position.set(cx * S, rz * S, cy * S);
+      };
+      for (const sx of [x1 + W * 0.3, x1 + W * 0.7]) stool(sx, y2 - Math.min(OV, 250) + 170); } }
   // 주방 창 블라인드
   for (let i = 0; i < 12; i++) B(2920, 190, 3800, 205, 1800 + i * 20, 1805 + i * 20, M('#f6f4ef', { rough: 0.8 }));
 
