@@ -8,11 +8,10 @@ const S = 0.001;
 const KFS = (() => { const v = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('fs') : null; return v === null ? 600 : Number(v) || 0; })();
 const TY2 = 2341 - KFS, FY2 = 4170 - KFS;
 // 12/11 케이 일자 주방안(?kitchen=line): 냉장고·냉동고·김치냉장고를 창 쪽(지금 싱크·건조대 자리)으로 밀고, 조리대는 오른쪽 한 줄만 길게, 식탁은 주방 끝 가운데로
-const KMODE = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('kitchen') : null, KLINE = KMODE === 'line';
-// 12/11 케이 ㄱ자안(?kitchen=L): 긴 쪽(지금 냉장고장 벽)을 조리대로 쭉 빼고 끝에서 꺾어 바 자리, 냉장고 3개는 맞은편 창 쪽 끝, 식탁은 거실 창가
-const KL2 = KMODE === 'L', KNEW = KLINE || KL2;
-// 12/12 케이 거실안(?living=new): 세탁기를 거실·안방 사이(거실 창가 동쪽)로, 문은 거실 창가 쪽(서쪽). 거실 식탁·아기 책장 뺌, 지금 쓰는 소파 2,900×1,350
-const LIVNEW = (typeof location !== 'undefined' ? new URLSearchParams(location.search).get('living') : null) === 'new';
+// 12/11~12 케이 주방·거실 시안(버튼, 중문·아이방 시안처럼). 값은 buildHouse 시작 때 KIDS.kc / KIDS.lv에서 읽음
+//   주방 A 지금 안 / B 일자(냉장고장 서쪽 벽 창 쪽 끝, 조리대 동쪽 한 줄, 식탁 주방 끝) / C 손그림 ㄱ자(창 벽 전체 냉장고장, 서쪽 싱크·조리대·인덕션 + 연장 아일랜드, 식탁 동쪽)
+//   거실 A 지금 안 / B 세탁기 거실 창가 동쪽(문 서쪽) + 거실 식탁·아기 책장·서재 책장 뺌 + 소파 2,900×1,350
+let KLINE = false, KL2 = false, KNEW = false, LIVNEW = false;
 const ISLQ = (() => { const v = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('island') : null; return v === null ? 'table' : v; })(); // 12/11 케이 "여기에 넣어줘": 기본 = 식탁 1,600×800 안. ?island=bar = 아일랜드 안, ?island=0 = 없음 // 'table' = 지금 쓰는 식탁 1,600×800을 아일랜드 자리로
 let root;
 export const CEIL_ONLY = [];
@@ -22,13 +21,25 @@ const CUR_SEGS = [];
 const CUR_LAYOUT = { win: false, sofa: false, dresser: false };
 // 11/5 케이: 아이방 배치안 여러 개(침대·서랍장을 실제로 옮겨 보기). 서랍장(1000×500×1120)은 모든 안에 무조건 들어감
 // 11/22 케이 확정: 아이방1 B, 아이방2 C, 중문 B
-export const KIDS = { k1: 'B', k2: 'C', jm: 'B' };
+export const KIDS = { k1: 'B', k2: 'C', jm: 'B', kc: 'A', lv: 'A' };
+{ const sp = typeof location !== 'undefined' ? new URLSearchParams(location.search) : null; // 예전 주소(?kitchen=line|L, ?living=new)도 그대로 열리게
+  if (sp) { const k = sp.get('kitchen'); if (k === 'line') KIDS.kc = 'B'; else if (k === 'L') KIDS.kc = 'C'; if (sp.get('living') === 'new') KIDS.lv = 'B'; } }
 export const KIDS_PLANS = {
+  kc: {
+    A: ['지금 안', '냉장고장은 서쪽 벽 가운데, 싱크는 창 아래 ㄱ자, 식탁(1,600×800)은 냉장고장 끝 복도 쪽.'],
+    B: ['일자 주방', '냉장고·냉동고·김치냉장고장을 서쪽 벽 창 쪽 끝으로 밀고, 조리대는 동쪽 한 줄(싱크를 창 쪽 끝으로), 홈카페장은 냉장고장 뒤, 식탁은 세로로 주방 끝 가운데(벽 벤치 + 양 끝 의자). 냉장고 앞 81cm, 식탁 옆~욕실 벽 73cm. 창은 왼쪽 14cm만 가림.'],
+    C: ['손그림 ㄱ자 + 연장 아일랜드', '창 벽 전체를 냉장고장으로 막고(슬림장 28cm + 냉장고·냉동고·김치냉장고 61cm씩), 서쪽 긴 벽에 싱크→조리대→인덕션, 끝에서 꺾인 연장 아일랜드 1.3m, 식탁은 동쪽. 조리대 바로 앞 냉장고 문이 상판에 걸려 조리대를 54cm 띄움. 조리대~식탁 66cm, 식탁 끝이 아이방2 문 앞 17cm 걸침. 홈카페장 자리 없음.'],
+  },
+  lv: {
+    A: ['지금 안', '세탁기는 안방 확장 끝 세탁 부스, 거실 창가 다이닝 소파, 동쪽 벽 아기 책장, 서재 책상 옆 책장.'],
+    B: ['세탁기 거실 창가 + 소파', '세탁기(워시타워)를 거실 창가 동쪽(안방 벽 쪽)에 세우고 문은 거실 창가 쪽. 거실 식탁·아기 책장·서재 책장 뺌. 지금 쓰는 소파 2,900×1,350을 동쪽 벽(약 3.1m)에 등 대고 놓으면 앞 공간 1.7m. 창가는 세탁기 앞까지 2.2m라 소파가 안 들어감. 세탁기가 창 오른쪽 약 40cm를 가림.'],
+  },
   jm: {
     A: ['양개 여닫이', '문 2짝(각 약 64cm)이 가운데서 갈라져 거실·복도 쪽으로 열려요. 둘 다 열면 1.29m로 짐 옮기기 좋고 대칭이라 예뻐요. 평소엔 한 짝만 쓰게 되는데 64cm라 장바구니·유모차 들고는 좁아요. 가운데 맞닿는 틈이 하나 더 있어서 바람·냄새 막는 건 B보다 조금 약해요.'],
     B: ['외여닫이 1짝 + 양옆 고정 (확정 11/22)', '넓은 문 1짝(약 90cm)이 거실·복도 쪽으로 열리고, 양옆 좁은 고정 간살판이 신발장·분리수거장 앞선에 맞춰져요. 한 번에 넓게 다니고, 현관 쪽 문 멈춤 턱 + 위 걸쇠 하나로 아이가 밀고 못 나가요. 틈이 적어 단열·냄새 차단이 가장 좋아요. 대신 복도 쪽 약 90cm 반경을 문이 써요.'],
     C: ['원슬라이딩(미닫이 1짝)', '문 1짝을 옆 고정판 위로 겹쳐 밀어 열어요. 공간을 안 먹지만 옆에 밀어 넣을 벽이 없어 열린 통로가 약 65cm로 좁아요. 아이가 옆으로 밀면 열려서 걸쇠가 꼭 있어야 하고, 레일 쪽 손 끼임에 주의해야 해요.'],
     D: ['3연동 슬라이딩', '3짝이 겹치며 한쪽으로 열려 통로 약 85~90cm. 우리 단지 같은 평면 사례에서 가장 많이 한 방식이고 문 열리는 공간이 필요 없어요. 문짝 사이 틈이 많아 단열·냄새 차단은 약하고, 아이가 밀면 열려서 걸쇠·손 끼임 방지가 필요해요.'],
+    E: ['거실 쪽 벽으로 옮김(여닫이 1짝)', '중문을 지금 복도 쪽 벽이 아니라 옆 벽(거실 쪽, 분리수거장 자리)으로. 문 1짝(약 90cm)이 거실 쪽으로 열리고, 분리수거장은 복도 쪽 벽(옛 중문 자리)으로 옮겨 현관문 맞은편에 섬. 전실 통로 폭 약 78cm. 거실 쪽 2×2 장난감장은 문 앞이라 뺌.'],
   },
   k1: {
     A: ['지금 안', '서랍장 창 쪽(서쪽 벽), 붙박이장 문 쪽(1.38m), 침대 동쪽. 서랍 앞 42cm, 붙박이장 앞 32cm. 침대가 창고 샷시를 다 막아서 창고(보일러실)는 침대를 넘어 다녀야 해요.'],
@@ -545,7 +556,7 @@ function floorZone(x1, y1, x2, y2, tex, rough = 0.6, rep = 2000, name = 'FLOOR')
 
 // ---------- house ----------
 export const LABELS = [
-  ['거실·놀이', 1500, 9800], ['주방', 3300, 2000], ['안방', 4600, 7300], ['아이방 1', 900, 2700], ['아이방 2', 5800, 2400], ['욕실', 5350, 4950], ['전실', 620, 5100], [LIVNEW ? '거실' : '식탁', 1050, 7500], ['세탁 부스', LIVNEW ? 2500 : 6000, LIVNEW ? 9900 : 10000], ['안방 확장', 4000, 10000], [LIVNEW ? '소파' : '아기 책장', LIVNEW ? 2400 : 2900, 7600], ['화장대', 6300, 7850]
+  ['거실·놀이', 1500, 9800], ['주방', 3300, 2000], ['안방', 4600, 7300], ['아이방 1', 900, 2700], ['아이방 2', 5800, 2400], ['욕실', 5350, 4950], ['전실', 620, 5100], ['식탁', 1050, 7500], ['세탁 부스', 6000, 10000], ['안방 확장', 4000, 10000], ['아기 책장', 2900, 7600], ['화장대', 6300, 7850]
 ];
 const SKY = [];
 export const OUTSIDE = SKY;
@@ -709,6 +720,8 @@ function readingNook(x1, y1, x2, y2, T) { // 창가 쿠션 벤치 + 책 (앞면 
 }
 
 export function buildHouse(scene, T, V) {
+  KLINE = KIDS.kc === 'B'; KL2 = KIDS.kc === 'C'; KNEW = KLINE || KL2; LIVNEW = KIDS.lv === 'B';
+  LABELS[7][0] = LIVNEW ? '거실' : '식탁'; LABELS[8][1] = LIVNEW ? 2500 : 6000; LABELS[8][2] = LIVNEW ? 9900 : 10000; LABELS[10][0] = LIVNEW ? '소파' : '아기 책장'; LABELS[10][1] = LIVNEW ? 2400 : 2900;
   if (root) { scene.remove(root); root.traverse(o => { if (o.geometry) o.geometry.dispose(); }); }
   root = new THREE.Group(); scene.add(root); CEIL_ONLY.length = 0; LIGHT_PLAN.length = 0; WALLS.length = 0; SKY.length = 0;
   const wallM = M(T.wall, { rough: 0.92, tex: 'paint' }); const capM = M('#4d4b47', { rough: 0.9 });
@@ -803,14 +816,16 @@ export function buildHouse(scene, T, V) {
   // 전실 벽 + 중문
   // 11/9 케이·아내: 중문은 유리 대신 간살(세로 살) + 양개형(가운데서 양쪽으로 열림). 살 뒤는 안 깨지는 반투명 폴리카보네이트판
   // 11/9 케이: 분리수거장 니치(1,100~1,400) 뒤 벽을 유리로 → 현관에서 거실이 보이게(고정 강화유리, 아이 손 안 닿는 높이)
+  const JME = KIDS.jm === 'E'; // 12/12 케이: 중문을 옆 벽(거실 쪽)으로
   wall(1200, 4170, 1250, 4400, 0, CEIL, partMats); wall(1200, 5750, 1250, 6000, 0, CEIL, partMats); wall(1200, 4400, 1250, 5750, 2100, CEIL, partMats);
-  wall(0, 5950, 1250, 6000, 0, 1110, partMats); wall(0, 5950, 1250, 6000, 1390, CEIL, partMats); wall(0, 5950, 18, 6000, 1110, 1390, partMats); wall(1132, 5950, 1250, 6000, 1110, 1390, partMats);
+  if (JME) { wall(1200, 4400, 1250, 5750, 0, 2100, partMats); wall(0, 5950, 60, 6000, 0, CEIL, partMats); wall(1140, 5950, 1250, 6000, 0, CEIL, partMats); wall(60, 5950, 1140, 6000, 2100, CEIL, partMats); }
+  else { wall(0, 5950, 1250, 6000, 0, 1110, partMats); wall(0, 5950, 1250, 6000, 1390, CEIL, partMats); wall(0, 5950, 18, 6000, 1110, 1390, partMats); wall(1132, 5950, 1250, 6000, 1110, 1390, partMats);
   { const gm = GLASS(); const g = B(18, 5968, 1132, 5982, 1110, 1390, gm); g.castShadow = false; g.userData.wall = true;
-    const fm = M(T.niche || T.tall, { tex: 'grainV', rough: .5 }); B(18, 5950, 1132, 6000, 1100, 1110, fm).userData.wall = true; B(18, 5950, 1132, 6000, 1390, 1400, fm).userData.wall = true; }
+    const fm = M(T.niche || T.tall, { tex: 'grainV', rough: .5 }); B(18, 5950, 1132, 6000, 1100, 1110, fm).userData.wall = true; B(18, 5950, 1132, 6000, 1390, 1400, fm).userData.wall = true; } }
   // 11/9 케이: 중문 시안 A~D(아이방 배치처럼 버튼). 모두 우드 간살 + 살 뒤 반투명 폴리카보네이트(유리 없음), 아이가 밀고 나가지 않게 거는 장치
   { const fr = M(T.entryCab || T.tall || '#c9a272', { rough: 0.5, tex: 'grainV' }); const pc = M('#f3f1ea', { rough: 0.75, opacity: 0.62 }); const hm = T.khandle === 'brass' ? M('#b8955a', { metal: .8, rough: .3 }) : BLACKMETAL();
     const JM = KIDS.jm || 'A';
-    B(1190, 4400, 1250, 4430, 0, 2100, fr); B(1190, 5720, 1250, 5750, 0, 2100, fr); B(1190, 4400, 1250, 5750, 2070, 2100, fr); // 문틀
+    if (!JME) { B(1190, 4400, 1250, 4430, 0, 2100, fr); B(1190, 5720, 1250, 5750, 0, 2100, fr); B(1190, 4400, 1250, 5750, 2070, 2100, fr); } // 문틀
     const panel = (g, y0, y1, ox = 0, isDoor = true) => { // 간살 판(로컬: 두께 x, 폭 y0~y1)
       const part = (a, b, z0, z1, m) => { const o = B(ox - 20, a, ox + 20, b, z0, z1, m, 0, g); if (o) o.userData[isDoor ? 'door' : 'wall'] = true; return o; };
       const W = y1 - y0; part(y0, y0 + 55, 10, 2065, fr); part(y1 - 55, y1, 10, 2065, fr); part(y0, y1, 10, 110, fr); part(y0, y1, 1975, 2065, fr); part(y0, y1, 960, 1010, fr);
@@ -826,7 +841,13 @@ export function buildHouse(scene, T, V) {
       const lb = dir > 0 ? [y1 - 150, y1 - 4] : [y0 + 4, y0 + 50]; B(20, lb[0], 30, lb[1], 1700, 1760, hm, 2, g).userData.door = true; // 위 슬라이드 걸쇠
       return g; };
     const Z = USE_ZONES; for (const k of Object.keys(Z)) if (k.startsWith('중문')) delete Z[k];
-    if (JM === 'A') { // 양개 여닫이 643×2
+    if (JM === 'E') { // 옆 벽(거실 쪽) x60~1140: 왼쪽 고정 간살 x90~240 + 문 1짝 896(경첩 x1140, 거실 쪽으로 열림)
+      B(60, 5950, 90, 6000, 0, 2100, fr); B(1110, 5950, 1140, 6000, 0, 2100, fr); B(60, 5950, 1140, 6000, 2070, 2100, fr);
+      { const g = new THREE.Group(); g.position.set(0, 0, 5975 * S); g.rotation.y = Math.PI / 2; root.add(g); panel(g, 90, 242, 0, false); }
+      { const g = new THREE.Group(); g.position.set(1110 * S, 0, 5975 * S); g.rotation.y = Math.PI / 2 + 0.5; root.add(g); panel(g, -866, 0);
+        for (const sx of [-1, 1]) B(sx * 34 - 6, -866 + 82, sx * 34 + 6, -866 + 98, 750, 1350, hm, 3, g).userData.door = true; }
+      Z['중문 여닫이 문 열리는 자리'] = [244, 6000, 1110, 6870];
+    } else if (JM === 'A') { // 양개 여닫이 643×2
       const g = swing(4432, 643, 1, 0.45); B(20, 603, 28, 623, 10, 160, hm, 2, g).userData.door = true; swing(5718, 643, -1, 0.45);
       Z['중문 양개 문 열리는 자리'] = [1250, 4430, 1900, 5720];
     } else if (JM === 'B') { // 외여닫이 약 900 + 양옆 고정 간살(신발장·분리수거장 앞판 선)
@@ -1014,6 +1035,7 @@ export function buildHouse(scene, T, V) {
     B(60, 4200, 220, 4300, 1120, 1320, M('#e3a35c', { rough: .6 }), 30).userData.skip = true; B(270, 4200, 400, 4290, 1150, 1320, M('#8fb3c9', { rough: .6 }), 30).userData.skip = true;
     B(430, 4175, 440, 4520, 1110, 1385, M(T.tall, { tex: 'grainV' })).userData.skip = true; }
   // 분리수거장(5분류): 종량제·플라스틱·비닐/캔유리(2단)·종이 세움칸 인출장 + 가운데 30cm 열린 칸(간접등·키 트레이) + 위 상부장(봉투·장바구니)
+  const nRec0 = root.children.length;
   { const ec = T.entryCab || T.tall, ew = !!T.entryWood; const g = grp(575, 5740, 'N');
     // 아래: 5분류 인출장(문을 당기면 통이 같이 나옴, 투입구 없음). 종량제(뚜껑 통) 300 | 플라스틱 320 | 위 비닐·아래 캔/유리 280 | 종이 세움칸 160
     { const cw = M(T.tall, { tex: 'grainV', rough: .55 }), dk = M('#3a3530', { rough: .6 });
@@ -1033,7 +1055,10 @@ export function buildHouse(scene, T, V) {
     B(250, 5760, 300, 5800, 1135, 1145, METAL(), 3).userData.skip = true;
     cyl(850, 5800, 1118, 1270, 45, 55, M('#d9cfc2', { rough: .4 })).userData.skip = true;
   }
-  rug(150, 4650, 1050, 5300, '#cfc6b8');
+  if (JME) { // 중문 E안: 분리수거장(남쪽 벽에 있던 것)을 통째로 90° 돌려 복도 쪽 벽(x1200) y4670~5820에, 앞면 서쪽(현관문 맞은편)
+    const moved = root.children.slice(nRec0), gR = new THREE.Group(); gR.position.set(575 * S, 0, 5950 * S); root.add(gR);
+    for (const o of moved) gR.attach(o); gR.position.set(1200 * S, 0, 5245 * S); gR.rotation.y = Math.PI / 2; }
+  if (JME) rug(100, 4650, 700, 5300, '#cfc6b8'); else rug(150, 4650, 1050, 5300, '#cfc6b8');
 
   // ---------- 거실·식탁 ----------
   // 고정(11/2 형 지시): 식탁은 모든 안에서 거실 창가, 창 쪽·왼쪽 벽 ㄱ자 붙박이 벤치. 가운데(옛 식탁 자리)는 매트 깔고 아기 놀이 공간
@@ -1050,7 +1075,7 @@ export function buildHouse(scene, T, V) {
   // TV 대신 끝에서 끝까지 아기 책장·장난감장 (높이 1,500, 깊이 300)
   if (!LIVNEW) kidsBookshelf(2726, 6020, 3066, 9180, 1150, T); // 11/3 케이 실측: 높이 1,150, 깊이 340
   // 11/22 확정(11/11 실장님 안): 전실 벽(니치 유리 아래) 거실 쪽에 낮은 2×2 열린 장(약 800×400×800). 장난감장 넘치는 칸·바구니 자리
-  toyShelf(150, 6005, 950, 6405, 'S', T, 2, 2, 800);
+  if (!JME) toyShelf(150, 6005, 950, 6405, 'S', T, 2, 2, 800);
   // 거실 키큰장: 창 오른쪽(아기 책장 쪽) 벽에 길게. 위 장(화이트) + 가운데 니치(간접등·콘센트) + 아래 서랍(우드)
   if (!LIVNEW) livingNicheCabinet(T);
   else { // 12/12 거실안

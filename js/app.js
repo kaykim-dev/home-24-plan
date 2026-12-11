@@ -8,7 +8,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 RectAreaLightUniformsLib.init();
-import { buildHouse, LABELS, CEIL_ONLY, OUTSIDE, LIGHT_PLAN, audit, preloadReal, KIDS, KIDS_PLANS } from './house.js?v=80';
+import { buildHouse, LABELS, CEIL_ONLY, OUTSIDE, LIGHT_PLAN, audit, preloadReal, KIDS, KIDS_PLANS } from './house.js?v=81';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { CONCEPTS, VIEWS, VIEW_ORDER } from './concepts.js?v=49';
 
@@ -50,7 +50,7 @@ controls.addEventListener('change', () => { needs = true; });
 // 라벨
 const labelObjs = [];
 function addLabels(group, V = {}) {
-  const win = (V.living || '').startsWith('diningWin');
+  const win = (V.living || '').startsWith('diningWin') && KIDS.lv !== 'B';
   const L = win ? LABELS.filter(l => l[0] !== '식탁' && l[0] !== '거실·놀이').concat([['창가 식탁', 1525, 9500], ['거실', 1100, 7100]]) : LABELS;
   for (const [t, x, y] of L) {
     const d = document.createElement('div'); d.className = 'lbl'; d.textContent = t;
@@ -238,13 +238,13 @@ const vbar = document.getElementById('views');
 VIEW_ORDER.forEach(k => { const b = document.createElement('button'); b.textContent = VIEWS[k][0]; b.dataset.v = k; b.onclick = () => goView(k); vbar.appendChild(b); });
 // 11/5 케이: 아이방 배치안(침대·서랍장 실제로 옮겨 보기)
 const sp0 = new URLSearchParams(location.search);
-for (const r of ['k1', 'k2', 'jm']) { const q = (sp0.get(r) || '').toUpperCase(); if (KIDS_PLANS[r][q]) KIDS[r] = q; }
+for (const r of ['k1', 'k2', 'jm', 'kc', 'lv']) { const q = (sp0.get(r) || '').toUpperCase(); if (KIDS_PLANS[r][q]) KIDS[r] = q; }
 function renderKids() {
   const bar = document.getElementById('kidsbar'); bar.innerHTML = '';
-  for (const [r, title] of [['jm', '중문 시안'], ['k1', '아이방 1 배치'], ['k2', '아이방 2 배치']]) {
+  for (const [r, title] of [['kc', '주방 시안'], ['lv', '거실 시안'], ['jm', '중문 시안'], ['k1', '아이방 1 배치'], ['k2', '아이방 2 배치']]) {
     const row = document.createElement('div'); row.className = 'krow'; row.innerHTML = `<span>${title}</span>`;
     for (const [key, [name]] of Object.entries(KIDS_PLANS[r])) { const b = document.createElement('button'); b.innerHTML = `<b>${key}</b> ${name}`; b.classList.toggle('on', KIDS[r] === key);
-      b.onclick = () => { KIDS[r] = key; renderKids(); const u = new URL(location.href); u.searchParams.set(r, key); u.searchParams.delete('v'); history.replaceState(null, '', u); setConcept(CONCEPTS.indexOf(current)); setTimeout(() => goView(r === 'jm' ? 'jungmunTop' : r === 'k1' ? 'kids1Top' : 'kids2Top'), 80); };
+      b.onclick = () => { KIDS[r] = key; renderKids(); const u = new URL(location.href); u.searchParams.set(r, key); u.searchParams.delete('v'); if (r === 'kc') u.searchParams.delete('kitchen'); if (r === 'lv') u.searchParams.delete('living'); history.replaceState(null, '', u); setConcept(CONCEPTS.indexOf(current)); setTimeout(() => goView(r === 'kc' ? 'klineTop' : r === 'lv' ? 'livTop' : r === 'jm' ? 'jungmunTop' : r === 'k1' ? 'kids1Top' : 'kids2Top'), 80); };
       row.appendChild(b); }
     const n = document.createElement('p'); n.className = 'knote'; n.textContent = `${KIDS[r]}안: ${KIDS_PLANS[r][KIDS[r]][1]}`; row.appendChild(n);
     bar.appendChild(row);
