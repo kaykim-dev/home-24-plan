@@ -921,11 +921,10 @@ export function buildHouse(scene, T, V) {
     if (q && q !== '0') { const [x1, y1, x2, y2, ovq] = q.split(',').map(Number), W = x2 - x1, OV = ovq || 150;
       body(x1, y1, x2, y2 - OV); countertop(x1 - 10, y1 - 10, x2 + 10, y2, 870, T.ctop);
       for (const sx of [x1 + W * 0.3, x1 + W * 0.7]) stool(sx, y2 - Math.min(OV, 250) + 170);
-    } else if (q !== '0') { // 3안
-      const x1 = 2340, x2 = 3600, bN = 4200, bS = 4650, tN = FY2 + 380, tS = 4950;
-      body(x1, bN, x2, bS); countertop(x1, tN, x2 + 10, tS, 870, T.ctop);
-      for (const sx of [2525, 2860]) stool(sx, FY2 + 215); // 냉장고장 끝에 등 대고 앉는 자리
-      for (const sx of [x1 + (x2 - x1) * 0.3, x1 + (x2 - x1) * 0.7]) stool(sx, tS - 80); } }
+    } else if (q !== '0') { // 3안 (12/11 케이: 아일랜드 1,300×500, 냉장고장 끝~아일랜드 600)
+      const x1 = 2340, x2 = 3640, tN = FY2 + 600, tS = tN + 500; // 상판 1,300×500
+      body(x1, tN + 200, x2, tS); countertop(x1, tN, x2, tS, 870, T.ctop); // 냉장고장 쪽 상판 20cm 내밀어 무릎 들어가는 자리
+      for (const sx of [2525, 2860]) stool(sx, FY2 + 330); } } // 냉장고장 끝에 등 대고 앉는 스툴 2
   // 주방 창 블라인드
   for (let i = 0; i < 12; i++) B(2920, 190, 3800, 205, 1800 + i * 20, 1805 + i * 20, M('#f6f4ef', { rough: 0.8 }));
 
