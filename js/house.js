@@ -903,7 +903,9 @@ export function buildHouse(scene, T, V) {
     for (const y of [2341 + 600, 2341 + 1210, 2341 + 1820]) B(3040, y - 30, 3062, y - 15, 700, 1500, T.khandle === 'brass' ? M('#b8955a', { rough: .3, metal: .9 }) : METAL(), 4);
     cabinet(grp(2690, 3255, 'E'), 1829, 700, 1880, CEIL - 1880, { color: T.upper || T.kup, doors: 3, handle: 'none', toe: 0 }); }
   // 12/10 케이: 복도 빈 자리에 아일랜드 넣어 보기(시안, 기본 꺼짐). 주소에 ?island=x1,y1,x2,y2[,상판 돌출](mm). 12/11 케이: 상판을 거실 쪽으로 더 내밀어 좁아도 앉을 수 있게(기본 150)
-  { const isl = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('island') : null;
+  // 12/11 케이 "여기 아예 넣어줘": 2안(몸통 1,260×450, 상판 거실 쪽 30cm 돌출, 스툴 2)을 기본으로. ?island=0이면 숨김
+  { const q = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('island') : null;
+    const isl = q === '0' ? null : (q || '2340,4170,3600,4920,300');
     if (isl) { const [x1, y1, x2, y2, ovq] = isl.split(',').map(Number), W = x2 - x1, OV = ovq || 150, D = y2 - y1 - OV;
       const g = grp((x1 + x2) / 2, y1 + D / 2, 'N'); cabinet(g, W, D, 0, 870, { color: K, doors: Math.max(2, Math.round(W / 450)), handle: kH, wood: kWood });
       countertop(x1 - 10, y1 - 10, x2 + 10, y2, 870, T.ctop);
