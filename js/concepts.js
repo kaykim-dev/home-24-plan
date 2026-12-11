@@ -96,13 +96,14 @@ export const VIEWS = {
   jungmun: ['중문(복도에서)', [2.3, 1.6, 5.0], [1.2, 1.3, 5.08]],
   jungmunIn: ['현관에서 본 중문', [0.15, 1.45, 5.08], [2.2, 1.05, 5.08]],
   nicheGlass: ['니치 유리(거실에서)', [1.0, 1.3, 7.3], [0.6, 1.25, 5.9]],
-  island: ['아일랜드(거실에서)', [2.0, 1.6, 6.6], [3.0, 0.8, 4.4]],
+  island: ['아일랜드(거실에서)', [2.0, 1.6, 6.6], [3.0, 0.8, 4.2]],
+  islandIn: ['아일랜드 안쪽 자리(냉장고장 등받이)', [3.75, 2.5, 5.2], [2.7, 0.45, 3.75]],
   kitchen: ['주방', [3.5, 1.55, 4.95], [3.0, 1.1, 0.6]],
   sink: ['싱크·건조대', [3.36, 1.6, 2.95], [3.36, 1.35, 0.3]],
   lightPlan: ['천장 조명 평면도', [3.31, 13.2, 5.36], [3.31, 0, 5.3]],
   entryBoth: ['신발장·분리수거장(양쪽)', [1.17, 1.75, 5.05], [-0.4, 0.55, 5.05]],
   recycle: ['분리수거장', [0.75, 1.45, 4.55], [0.55, 0.75, 5.9]],
-  cafe: ['키큰장', [3.75, 1.45, 2.75], [2.45, 1.15, 1.5]],
+  cafe: ['키큰장', [3.75, 1.5, 1.45], [2.4, 1.05, 1.35]],
   master: ['안방', [3.75, 1.6, 6.2], [6.0, 0.8, 8.3]],
   vanityN: ['화장대', [4.3, 1.6, 7.25], [6.6, 1.2, 7.05]],
   vanityS: ['화장대(오른쪽 끝)', [5.2, 1.6, 8.75], [6.6, 1.25, 9.05]],
@@ -121,4 +122,4 @@ export const VIEWS = {
   kids2Door: ['아이방2 문에서', [4.85, 1.6, 3.8], [6.2, 0.6, 1.8]],
   kids2Top: ['아이방2 위에서', [5.66, 4.6, 2.66], [5.66, 0, 2.65]],
 };
-export const VIEW_ORDER = ['overview', 'overview2', 'living', 'livingCab', 'ac', 'dining', 'play', 'entry', 'jungmunIn', 'jungmun', 'jungmunTop', 'nicheGlass', 'entryBoth', 'recycle', 'island', 'kitchen', 'sink', 'cafe', 'master', 'vanityN', 'study', 'kids1', 'kids1Door', 'kids1Top', 'boiler', 'kids2', 'kids2Door', 'kids2Top', 'bath', 'laundry'];
+export const VIEW_ORDER = ['overview', 'overview2', 'living', 'livingCab', 'ac', 'dining', 'play', 'entry', 'jungmunIn', 'jungmun', 'jungmunTop', 'nicheGlass', 'entryBoth', 'recycle', 'island', 'islandIn', 'kitchen', 'sink', 'cafe', 'master', 'vanityN', 'study', 'kids1', 'kids1Door', 'kids1Top', 'boiler', 'kids2', 'kids2Door', 'kids2Top', 'bath', 'laundry'];
