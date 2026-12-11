@@ -7,6 +7,7 @@ const S = 0.001;
 // 12/11 케이: 키큰장(홈카페 칸)을 줄이고 냉장고장을 주방 쪽으로 밀어 넣음 → 냉장고장 끝에 앉는 자리. ?fs=0이면 예전 배치
 const KFS = (() => { const v = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('fs') : null; return v === null ? 600 : Number(v) || 0; })();
 const TY2 = 2341 - KFS, FY2 = 4170 - KFS;
+const ISLQ = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('island') : null; // 'table' = 지금 쓰는 식탁 1,600×800을 아일랜드 자리로
 let root;
 export const CEIL_ONLY = [];
 export const LIGHT_PLAN = []; // 조명 보기용 목록 {k, x1,y1,x2,y2 | x,y}
@@ -918,7 +919,13 @@ export function buildHouse(scene, T, V) {
       const rz = 250, rr = 185 - (185 - 105) * rz / (SZ - 40); const t = addMesh(new THREE.TorusGeometry(rr * S, 0.006, 8, 40), ring); t.rotation.x = Math.PI / 2; t.position.set(cx * S, rz * S, cy * S);
     };
     const body = (x1, y1, x2, y2) => { const g = grp((x1 + x2) / 2, (y1 + y2) / 2, 'N'); cabinet(g, x2 - x1, y2 - y1, 0, 870, { color: K, doors: Math.max(2, Math.round((x2 - x1) / 450)), handle: kH, wood: kWood }); };
-    if (q && q !== '0') { const [x1, y1, x2, y2, ovq] = q.split(',').map(Number), W = x2 - x1, OV = ovq || 150;
+    if (q === 'table') { // 12/11 케이 안: 지금 쓰는 식탁 1,600×800을 냉장고장 끝 벽 쪽(현관 쪽)으로 붙여 둠. 냉장고장 끝~식탁 600
+      const x1 = 2100, x2 = 3700, tN = FY2 + 600, tS = tN + 800;
+      table(x1, tN, x2, tS, T);
+      for (const x of [2545, 2995]) chair(x, tN - 130, 'S', T, T.chairStyle); // 냉장고장 쪽(등 뒤 냉장고장)
+      for (const x of [2500, 3300]) chair(x, tS + 130, 'N', T, T.chairStyle);
+      pendant((x1 + x2) / 2, (tN + tS) / 2, 1500, T.pendant || '#e9e2d5', T.pendantStyle || 'dome');
+    } else if (q && q !== '0') { const [x1, y1, x2, y2, ovq] = q.split(',').map(Number), W = x2 - x1, OV = ovq || 150;
       body(x1, y1, x2, y2 - OV); countertop(x1 - 10, y1 - 10, x2 + 10, y2, 870, T.ctop);
       for (const sx of [x1 + W * 0.3, x1 + W * 0.7]) stool(sx, y2 - Math.min(OV, 250) + 170);
     } else if (q !== '0') { // 3안 (12/11 케이: 상판 1,300×500, 냉장고장 끝~아일랜드 600, 하부장 없이 양쪽에서 앉음)
@@ -1110,10 +1117,12 @@ function diningCorner(T) { // 11/3 케이: 붙박이 벤치 대신 기성품 ㄱ
   { const b = B(160, 9220, 280, 9750, 450, 780, back, 55); b.rotation.z = -0.1; }
   B(2000, 9760, 2150, 10200, 330, 560, body, 30); B(0, 9200, 600, 9330, 330, 560, body, 30); // 팔걸이
   for (const [x, y, w, d, ry, c] of [[260, 9960, 380, 120, 0.2, T.acc], [1450, 9960, 380, 120, -0.15, mixc(T.acc, '#ffffff', .4)]]) { const q = B(x, y, x + w, y + d, 450, 790, M(c, { tex: 'fabric' }), 60); q.rotation.y = ry; }
-  table(575, 8950, 2175, 9750, T);
-  for (const x of [975, 1775]) chair(x, 8720, 'S', T, T.chairStyle);
-  pendant(1375, 9350, 1500, T.pendant || '#e9e2d5', T.pendantStyle || 'dome');
-  cyl(1225, 9350, 750, 950, 45, 55, M('#e8e1d4', { rough: .3 })); cyl(1525, 9350, 750, 790, 140, 110, M('#f2efe8', { rough: .3 }), 32);
+  if (ISLQ !== 'table') { // 식탁을 아일랜드 자리로 옮기는 안이면 창가엔 소파만
+    table(575, 8950, 2175, 9750, T);
+    for (const x of [975, 1775]) chair(x, 8720, 'S', T, T.chairStyle);
+    pendant(1375, 9350, 1500, T.pendant || '#e9e2d5', T.pendantStyle || 'dome');
+    cyl(1225, 9350, 750, 950, 45, 55, M('#e8e1d4', { rough: .3 })); cyl(1525, 9350, 750, 790, 140, 110, M('#f2efe8', { rough: .3 }), 32);
+  }
 }
 function diningAtWindow(T, withSofa) { // 거실 확장부 창가 식탁 1,600×800 (창과 나란히)
   if (withSofa) { // 창가 긴 붙박이 소파 + 식탁 + 반대편 의자 3
