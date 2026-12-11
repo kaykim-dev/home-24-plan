@@ -7,7 +7,7 @@ const S = 0.001;
 // 12/11 케이: 키큰장(홈카페 칸)을 줄이고 냉장고장을 주방 쪽으로 밀어 넣음 → 냉장고장 끝에 앉는 자리. ?fs=0이면 예전 배치
 const KFS = (() => { const v = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('fs') : null; return v === null ? 600 : Number(v) || 0; })();
 const TY2 = 2341 - KFS, FY2 = 4170 - KFS;
-const ISLQ = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('island') : null; // 'table' = 지금 쓰는 식탁 1,600×800을 아일랜드 자리로
+const ISLQ = (() => { const v = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('island') : null; return v === null ? 'table' : v; })(); // 12/11 케이 "여기에 넣어줘": 기본 = 식탁 1,600×800 안. ?island=bar = 아일랜드 안, ?island=0 = 없음 // 'table' = 지금 쓰는 식탁 1,600×800을 아일랜드 자리로
 let root;
 export const CEIL_ONLY = [];
 export const LIGHT_PLAN = []; // 조명 보기용 목록 {k, x1,y1,x2,y2 | x,y}
@@ -908,7 +908,7 @@ export function buildHouse(scene, T, V) {
     cabinet(grp(2690, (TY2 + FY2) / 2, 'E'), 1829, 700, 1880, CEIL - 1880, { color: T.upper || T.kup, doors: 3, handle: 'none', toe: 0 }); }
   // 아일랜드 (12/10~11 케이). 기본 = 3안: 냉장고장을 주방 쪽으로 KFS 밀어 넣어 생긴 자리(냉장고장 끝을 등받이 삼아)에 북쪽 스툴 2,
   // 거실 쪽 상판 돌출 아래 남쪽 스툴 2. ?island=x1,y1,x2,y2[,돌출] = 예전 방식(남쪽만), ?island=0 = 숨김
-  { const q = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('island') : null;
+  { const q0 = ISLQ, q = q0 === 'bar' ? null : q0;
     const sm = M(T.table, { tex: 'grain', rough: 0.55 }), ring = BLACKMETAL(), up = new THREE.Vector3(0, 1, 0);
     const stool = (cx, cy) => { // 다리 4개(바깥으로 살짝 벌어짐) 원목 바 스툴 + 발받침 링 (12/11 케이: 바닥 고정 기둥처럼 보이지 않게)
       const SZ = 650; cyl(cx, cy, SZ - 32, SZ, 168, 178, sm); cyl(cx, cy, SZ - 40, SZ - 32, 120, 120, sm);
@@ -919,11 +919,23 @@ export function buildHouse(scene, T, V) {
       const rz = 250, rr = 185 - (185 - 105) * rz / (SZ - 40); const t = addMesh(new THREE.TorusGeometry(rr * S, 0.006, 8, 40), ring); t.rotation.x = Math.PI / 2; t.position.set(cx * S, rz * S, cy * S);
     };
     const body = (x1, y1, x2, y2) => { const g = grp((x1 + x2) / 2, (y1 + y2) / 2, 'N'); cabinet(g, x2 - x1, y2 - y1, 0, 870, { color: K, doors: Math.max(2, Math.round((x2 - x1) / 450)), handle: kH, wood: kWood }); };
-    if (q === 'table') { // 12/11 케이 안: 지금 쓰는 식탁 1,600×800을 냉장고장 끝 벽 쪽(현관 쪽)으로 붙여 둠. 냉장고장 끝~식탁 600
+    if (q === 'table') { // 12/11 케이: 지금 쓰는 식탁(사진) 그대로 - 연회색 세라믹 상판(둥근 모서리)·월넛 다리 1,600×800, 냉장고장 쪽 패브릭 벤치, 거실 쪽 월넛 쉘 의자 2(연회색·진회색)
       const x1 = 2100, x2 = 3700, tN = FY2 + 600, tS = tN + 800;
-      table(x1, tN, x2, tS, T);
-      for (const x of [2545, 2995]) chair(x, tN - 130, 'S', T, T.chairStyle); // 냉장고장 쪽(등 뒤 냉장고장)
-      for (const x of [2500, 3300]) chair(x, tS + 130, 'N', T, T.chairStyle);
+      const wal = M('#4a3527', { tex: 'grain', rough: 0.5 }), topM = M('#d9d8d3', { rough: 0.35 }), fabL = M('#e2e0db', { tex: 'fabric', rough: 0.95 });
+      B(x1, tN, x2, tS, 720, 742, topM, 60); B(x1 + 70, tN + 70, x2 - 70, tS - 70, 650, 720, wal, 4);
+      for (const [x, y] of [[x1 + 90, tN + 90], [x2 - 90, tN + 90], [x1 + 90, tS - 90], [x2 - 90, tS - 90]]) cyl(x, y, 0, 720, 15, 26, wal, 14);
+      { const bx1 = 2380, bx2 = 3560, by = tN - 300; // 벤치(등받이 쿠션), 냉장고장 끝에 등
+        B(bx1, by, bx2, by + 380, 380, 450, fabL, 35); B(bx1 + 20, by + 10, bx2 - 20, by + 370, 350, 380, wal, 4);
+        const bk = B(bx1, by - 60, bx2, by + 50, 450, 760, fabL, 45); bk.rotation.x = -0.08;
+        for (const [x, y] of [[bx1 + 50, by + 40], [bx2 - 50, by + 40], [bx1 + 50, by + 340], [bx2 - 50, by + 340]]) cyl(x, y, 0, 350, 14, 18, wal, 12); }
+      const shell = (cx, cy, facing, col) => { const g = grp(cx, cy, facing), fab = M(col, { tex: 'fabric', rough: 0.9 });
+        for (const [x, y] of [[-190, 170], [190, 170], [-180, -170], [180, -170]]) { const l = addMesh(new THREE.CylinderGeometry(0.013, 0.017, 0.44, 12), wal, g); l.position.set(x * S, 0.22, y * S); l.rotation.z = (x < 0 ? 1 : -1) * 0.05; l.rotation.x = (y < 0 ? -1 : 1) * 0.06; }
+        B(-215, -195, 215, 205, 425, 445, wal, 8, g); B(-210, -190, 210, 200, 445, 485, fab, 40, g);
+        const arc = (r, m, h0, h1, span) => { const c = addMesh(new THREE.CylinderGeometry(r, r, (h1 - h0) * S, 28, 1, true, Math.PI - span / 2, span), m, g); c.position.set(0, (h0 + h1) / 2 * S, 0.035); c.rotation.x = 0.06; return c; };
+        const fabS = M(col, { tex: 'fabric', rough: 0.9, side: true }), walS = M('#4a3527', { tex: 'grain', rough: 0.5, side: true });
+        arc(0.245, fabS, 580, 800, 1.9); arc(0.25, walS, 495, 535, 2.5); // 등판(패브릭) + 아래 월넛 팔걸이 띠
+        for (const x of [-140, 140]) { const p = addMesh(new THREE.CylinderGeometry(0.012, 0.012, 0.09, 8), wal, g); p.position.set(x * S, 0.515, -0.165); } };
+      shell(2600, tS + 120, 'N', '#d6d4cf'); shell(3200, tS + 120, 'N', '#6d7076');
       pendant((x1 + x2) / 2, (tN + tS) / 2, 1500, T.pendant || '#e9e2d5', T.pendantStyle || 'dome');
     } else if (q && q !== '0') { const [x1, y1, x2, y2, ovq] = q.split(',').map(Number), W = x2 - x1, OV = ovq || 150;
       body(x1, y1, x2, y2 - OV); countertop(x1 - 10, y1 - 10, x2 + 10, y2, 870, T.ctop);
