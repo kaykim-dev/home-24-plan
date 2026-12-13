@@ -12,7 +12,7 @@ const TY2 = 2341 - KFS, FY2 = 4170 - KFS;
 //   주방 A 지금 안 / B 일자(냉장고장 서쪽 벽 창 쪽 끝, 조리대 동쪽 한 줄, 식탁 주방 끝) / C 손그림 ㄱ자(창 벽 전체 냉장고장, 서쪽 싱크·조리대·인덕션 + 연장 아일랜드, 식탁 동쪽)
 //   거실 A 지금 안 / B 세탁기 거실 창가 동쪽(문 서쪽) + 거실 식탁·아기 책장·서재 책장 뺌 + 소파 2,900×1,350
 const WASHL = true; // 12/12 케이 확정: 세탁기는 거실·안방 확장부 사이(비내력벽 트고 걸침, 1/3 안방·2/3 거실), 모든 시안 공통
-let KSW = false, KLC = false, KLI = false, KLINE = false, KL2 = false, KLD = false, KLX = '', KNEW = false, LIVNEW = false;
+let KSW = false, KLC = false, KLI = false, KLINE = false, KL2 = false, KLD = false, KLX = '', KNEW = false, LIVNEW = false, LVFORE = false;
 const ISLQ = (() => { const v = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('island') : null; return v === null ? 'table' : v; })(); // 12/11 케이 "여기에 넣어줘": 기본 = 식탁 1,600×800 안. ?island=bar = 아일랜드 안, ?island=0 = 없음 // 'table' = 지금 쓰는 식탁 1,600×800을 아일랜드 자리로
 let root;
 export const CEIL_ONLY = [];
@@ -37,6 +37,8 @@ export const KIDS_PLANS = {
   },
   lv: {
     A: ['지금 안', '세탁기(확정)는 거실·안방 확장부 사이 벽 자리에 걸쳐(2/3 거실, 1/3 안방), 문은 거실 쪽. 거실 창가 다이닝 소파, 동쪽 벽 아기 책장, 서재는 책상만.'],
+    C: ['포레 컴포트 ㄱ자(서쪽 벽 길게)', '한샘 포레 컴포트 라운지세트(오트밀) 한샘 사이즈표대로. 벤치 1,650×630을 서쪽 벽에 길게, 코너 벤치 1,146×630(옆 쿠션 쪽이 서쪽 벽)은 창 쪽, 사각 1600 식탁 1,590×750×650(보통 식탁보다 10cm 낮음)을 벤치 앞에 세로로(코너 벤치와 식탁 다리 사이 약 25cm), 원목의자 2개(좌석 40cm)는 맞은편. 세탁기 앞 1.37m 비어요.'],
+    D: ['포레 컴포트 ㄱ자(창가 길게)', '같은 세트를 반대로. 벤치 1,650을 창가에 길게, 코너 벤치는 서쪽 벽(창 쪽 끝에 옆 등), 식탁은 창과 나란히, 원목의자 2개는 거실 쪽. 창가 줄이 2.28m라 세탁기 앞이 24cm만 남아 세탁기 문(약 60cm)이 다 안 열려요.'],
     B: ['소파 동쪽 벽(세탁기는 확정 위치)', '세탁기는 A와 같은 확정 위치. 거실 식탁·아기 책장 빼고, 지금 쓰는 소파 2,900×1,350을 동쪽 벽(약 3.1m)에 등 대고 놓으면 앞 공간 1.7m.'],
   },
   jm: {
@@ -743,7 +745,7 @@ function readingNook(x1, y1, x2, y2, T) { // 창가 쿠션 벤치 + 책 (앞면 
 }
 
 export function buildHouse(scene, T, V) {
-  KSW = KIDS.kc === 'B'; KLC = KIDS.dn === 'C'; KLI = KIDS.dn === 'B' || KLC; KLINE = false; KLD = false; KLX = ''; KL2 = false; KNEW = KSW; // 12/13: 옛 B~H(창가 냉장고)는 끔 LIVNEW = KIDS.lv === 'B';
+  KSW = KIDS.kc === 'B'; KLC = KIDS.dn === 'C'; KLI = KIDS.dn === 'B' || KLC; KLINE = false; KLD = false; KLX = ''; KL2 = false; KNEW = KSW; LIVNEW = KIDS.lv === 'B'; LVFORE = KIDS.lv === 'C' || KIDS.lv === 'D'; // 12/13: 옛 B~H(창가 냉장고)는 끔
   LABELS[7][0] = LIVNEW ? '거실' : '식탁'; LABELS[8][0] = WASHL ? '세탁기' : '세탁 부스'; LABELS[8][1] = WASHL ? 2950 : 6000; LABELS[8][2] = WASHL ? 9300 : 10000; LABELS[10][0] = LIVNEW ? '소파' : '아기 책장'; LABELS[10][1] = LIVNEW ? 2400 : 2900;
   if (root) { scene.remove(root); root.traverse(o => { if (o.geometry) o.geometry.dispose(); }); }
   root = new THREE.Group(); scene.add(root); DIMS.length = 0; DIM_MESH.length = 0; TOP_HIDE.length = 0; CEIL_ONLY.length = 0; LIGHT_PLAN.length = 0; WALLS.length = 0; SKY.length = 0;
@@ -906,7 +908,7 @@ export function buildHouse(scene, T, V) {
   cove(0, 10440, 2900, 10460); // 거실 커튼박스 간접등(전 컨셉)
   for (const [x, y, i] of [[1500, 9600, 1.4], [3300, 2200, 1.4], [4700, 7700, 1.2], [1100, 2600, 1.1], [5700, 2200, 1.1], [600, 5000, 0.9], [3300, 4800, 0.9], [5300, 5000, 0.8], [5900, 10000, 0.6]]) { const L = new THREE.PointLight('#ffd9a8', i * 1.25, 5.5, 2); L.position.set(x * S, 2.1, y * S); root.add(L); }
   // 시스템 에어컨(11/2): 거실 4웨이 1대 + 안방·아이방1·아이방2 1웨이 각 1대, 주방 없음
-  sysAC(1250, 6900, 650, 650, true); ceilingFan(1500, 8450); // 11/2 케이: 거실 실링팬, 에어컨은 북쪽으로 sysAC(5300, 7800, 400, 1000); sysAC(1500, 1750, 1000, 400); sysAC(5750, 1550, 900, 380);
+  sysAC(1250, 6900, 650, 650, true); // 12/13 케이: 실링팬은 안 하기로(모든 시안에서 뺌), 에어컨은 북쪽으로 sysAC(5300, 7800, 400, 1000); sysAC(1500, 1750, 1000, 400); sysAC(5750, 1550, 900, 380);
   // 11/2 케이: 간접등을 집 전체에(스탠드가 필요 없을 만큼). 방마다 천장 둘레 간접등 + 가구 아래 간접등 + 벽등
   coveRoom(20, 6020, 3040, 9240); coveRoom(20, 9345, 2880, 10430); coveRoom(20, 4190, 1180, 5930); coveRoom(1270, 4190, 3040, 5700);
   coveRoom(2360, 3985, 4230, 5700); coveRoom(2900, 950, 3800, 3700); coveRoom(3290, 6020, 5050, 9300); coveRoom(3200, 9560, 5550, 10480);
@@ -1317,8 +1319,67 @@ function wallTile(x1, y1, x2, y2, z0, z1, col, tw = 300, th = 600) { // 욕실 �
   m.position.set((x1 + x2) / 2 * S, (z0 + z1) / 2 * S, (y1 + y2) / 2 * S); m.userData.wall = true; return m;
 }
 
+function foreLounge(mode) { // 12/13 케이: 한샘 포레 컴포트 라운지세트(store.hanssem.com/goods/819867, 원목의자2) + 당근 매물 구성(사각 1600 식탁·벤치 1650·코너 벤치, 오트밀)
+  // 한샘 사이즈표: 식탁 1,590×750×650(상판 밑 578, 판 다리 폭 300·바닥 철판 560, 보조봉 높이 200) / 벤치 1650: 1,650×630×745(좌석 높이 405, 좌방석 두께 120, 등쿠션 높이 340·폭 550)
+  //   코너 벤치: 1,146×630×745(등쿠션 550 + 435 + 옆 쿠션 115) / 원목의자: 448×546×705(좌석 400, 등판 높이 220) / 코너 벤치와 식탁 다리 사이 20~30cm
+  // mode 'C' = 벤치 1650 서쪽 벽(창 쪽은 코너 벤치) / 'D' = 벤치 1650 창가(서쪽 벽은 코너 벤치)
+  const WC = '#e4cba6', wd = M(WC, { tex: 'grain', rough: .55 }), wdV = M(WC, { tex: 'grainV', rough: .55 }), cush = M('#d7d2cb', { tex: 'fabric', rough: .95 }), cushB = M('#d2ccc4', { tex: 'fabric', rough: .95 });
+  const D = 630, YW = 10360;
+  const bench = (x1, y1, x2, y2, back, side) => { // back 'S'(창) | 'W'(서쪽 벽), side = 옆 쿠션 끝 'a0' | 'a1' | null(벤치)
+    const L = back === 'S' ? x2 - x1 : y2 - y1;
+    const P = (a, b) => back === 'S' ? [x1 + a, y2 - b] : [x1 + b, y1 + a]; // a = 길이 방향, b = 벽에서 앞으로
+    const R = (a1, a2, b1, b2, z1, z2, m, r = 0) => { const p = P(a1, b1), q = P(a2, b2); return B(Math.min(p[0], q[0]), Math.min(p[1], q[1]), Math.max(p[0], q[0]), Math.max(p[1], q[1]), z1, z2, m, r); };
+    const leg = (a, b, h) => { const [x, y] = P(a, b); cyl(x, y, 0, h, 20, 20, wd, 14); };
+    for (const a of [40, L - 40]) { leg(a, 580, 265); leg(a, 70, 265); } leg(L / 2, 560, 265); // 둥근 다리(앞 가운데 하나 더)
+    for (const a of [40, L - 40]) { R(a - 12, a + 12, 70, 580, 140, 165, wd, 4); R(a - 12, a + 12, 520, 560, 200, 265, wd, 4); } // 옆 보조대 + 사선 받침
+    R(10, L - 10, 590, 625, 245, 285, wd, 4); R(10, L - 10, 40, 75, 245, 285, wd, 4); R(10, 40, 40, 625, 245, 285, wd, 4); R(L - 40, L - 10, 40, 625, 245, 285, wd, 4); // 좌판 틀
+    R(25, L - 25, 75, 590, 265, 285, M('#dcc49e', { tex: 'grain' })); // 좌판 받침
+    R(10, L - 10, 5, 35, 245, 600, wdV, 4); // 뒤 등판 틀(원목)
+    if (side) { const e = side === 'a0' ? 5 : L - 30; R(e, e + 25, 5, 560, 245, 560, wdV, 4); } // 옆 쿠션 끝 원목 옆판
+    const n = Math.round((L - 20) / 550), sw = (L - 20) / n;
+    for (let i = 0; i < n; i++) R(10 + i * sw + 4, 10 + (i + 1) * sw - 4, 190, 630, 285, 405, cush, 50); // 좌방석(앞까지 43.5cm, 두께 12)
+    const bk = side ? (side === 'a0' ? [[145, 580], [580, L - 12]] : [[12, 562], [562, L - 145]]) : Array.from({ length: n }, (_, i) => [10 + i * sw + 4, 10 + (i + 1) * sw - 4]);
+    for (const [u1, u2] of bk) { const c = R(u1 + 4, u2 - 4, 40, 175, 405, 745, cushB, 60); if (back === 'S') c.rotation.x = 0.1; else c.rotation.z = 0.1; } // 등쿠션(높이 34)
+    if (side) { const u = side === 'a0' ? 30 : L - 145, c = R(u, u + 115, 40, 560, 405, 745, cushB, 55); const sg = side === 'a0' ? 1 : -1; if (back === 'S') c.rotation.z = 0.1 * sg; else c.rotation.x = -0.1 * sg; } // 옆 쿠션(두께 11.5)
+  };
+  const table = (cx, cy, along) => { const hl = 795, hw = 375, T2 = (l1, l2, w1, w2, z1, z2, m, r = 0) => along === 'y' ? B(cx + w1, cy + l1, cx + w2, cy + l2, z1, z2, m, r) : B(cx + l1, cy + w1, cx + l2, cy + w2, z1, z2, m, r);
+    const top = M('#f4f2ed', { rough: .35 }), fr = M('#e6dccb', { rough: .5, metal: .2 }), pl = M('#ebe3d4', { rough: .45, metal: .2 });
+    T2(-hl, hl, -hw, hw, 622, 650, top, 30); // 흰 상판(LPM, 둥근 모서리)
+    T2(-hl + 80, hl - 80, -hw + 60, -hw + 80, 578, 622, fr); T2(-hl + 80, hl - 80, hw - 80, hw - 60, 578, 622, fr); T2(-hl + 80, -hl + 100, -hw + 60, hw - 60, 578, 622, fr); T2(hl - 100, hl - 80, -hw + 60, hw - 60, 578, 622, fr); // 베이지 철제 프레임
+    for (const l of [-hl + 250, hl - 300]) { T2(l, l + 50, -150, 150, 12, 578, along === 'y' ? wd : wdV, 6); T2(l - 15, l + 65, -280, 280, 0, 12, pl, 8); } // 원목 판 다리(폭 30) + 바닥 철판(56)
+    T2(-hl + 300, hl - 300, -12, 12, 188, 212, pl, 10); // 보조봉(높이 20)
+    cyl(cx, cy, 650, 668, 130, 110, M('#f2efe8', { rough: .3 }), 32); cyl(along === 'y' ? cx : cx - 300, along === 'y' ? cy - 300 : cy, 650, 820, 45, 55, M('#e8e1d4', { rough: .3 }));
+  };
+  if (mode === 'D') { // 창가 길게
+    bench(D, YW - D, D + 1650, YW, 'S', null); bench(0, YW - 1146, D, YW, 'W', 'a1'); // 벤치 1650(창) + 코너 벤치(서쪽 벽, 옆 쿠션이 창 쪽 끝)
+    const ty2 = YW - D - 30, ty1 = ty2 - 750, tx1 = D + 20, cx = tx1 + 795, cy = (ty1 + ty2) / 2;
+    table(cx, cy, 'x'); for (const x of [cx - 400, cx + 400]) woodChair(x, ty1 - 230, 'S', wd); pendant(cx, cy, 1450, '#e9e2d5', 'dome');
+    dim(D, YW + 150, D + 1650, YW + 150, '벤치 1,650'); dim(-160, YW - 1146, -160, YW, '코너 벤치 1,146'); dim(D + 1650 + 60, YW - D, D + 1650 + 60, YW, '깊이 630');
+    dim(tx1, ty1 - 560, tx1 + 1590, ty1 - 560, '식탁 1,590(높이 650)'); dim(tx1 - 130, ty1, tx1 - 130, ty2, '750');
+    dim(D + 1650, YW - 300, 2516, YW - 300, '세탁기 앞 24cm');
+    return;
+  }
+  const YC = YW - D, YB = YC - 1650;
+  bench(0, YB, D, YC, 'W', null); bench(0, YC, 1146, YW, 'S', 'a0'); // 벤치 1650(서쪽 벽) + 코너 벤치(창 쪽, 옆 쿠션이 서쪽 끝)
+  const tx1 = D + 30, tx2 = tx1 + 750, ty2 = YC - 20, ty1 = ty2 - 1590, tcx = (tx1 + tx2) / 2, tcy = (ty1 + ty2) / 2;
+  table(tcx, tcy, 'y'); for (const cy of [ty1 + 400, ty2 - 400]) woodChair(tx2 + 230, cy, 'W', wd); pendant(tcx, tcy, 1450, '#e9e2d5', 'dome');
+  dim(-160, YB, -160, YC, '벤치 1,650'); dim(0, YW + 150, 1146, YW + 150, '코너 벤치 1,146'); dim(D + 160, YC + 20, D + 160, YW, '깊이 630');
+  dim(tx1, ty1 - 150, tx2, ty1 - 150, '식탁 750'); dim(tx2 + 600, ty1, tx2 + 600, ty2, '식탁 1,590(높이 650)');
+  dim(1146, YC + 300, 2516, YC + 300, '세탁기 앞 1.37m'); dim(tx2 + 505, 8600, 2726, 8600, '의자 뒤~책장 ' + Math.round((2726 - tx2 - 505) / 10) + 'cm');
+}
+function woodChair(cx, cy, facing, wd) { // 포레 컴포트 원목의자 448×546×705: 둥근 다리(3.7cm), 좌판 높이 400(폭 450·깊이 440), 뒤 다리에 붙은 넓은 등판(높이 220, 살짝 휨), 옆 보조목. 앞 = 로컬 +y
+  const g = grp(cx, cy, facing), up = new THREE.Vector3(0, 1, 0);
+  const rod = (ax, ay, az, bx, by, bz, r) => { const p0 = new THREE.Vector3(ax * S, az * S, ay * S), p1 = new THREE.Vector3(bx * S, bz * S, by * S), d = p1.clone().sub(p0);
+    const m = addMesh(new THREE.CylinderGeometry(r * S, r * S, d.length(), 12), wd, g); m.position.copy(p0.clone().add(p1).multiplyScalar(0.5)); m.quaternion.setFromUnitVectors(up, d.normalize()); };
+  for (const x of [-205, 205]) { rod(x, 245, 0, x, 215, 380, 18.5); rod(x, -250, 0, x, -215, 690, 18.5); rod(x, 215, 150, x, -225, 150, 9); } // 앞 다리 / 뒤 다리(등판까지) / 옆 보조목
+  B(-190, -200, 190, 200, 345, 380, wd, 4, g); // 좌판 밑 틀
+  B(-225, -205, 225, 240, 380, 400, wd, 25, g); // 좌판
+  const bk = addMesh(new THREE.CylinderGeometry(0.9, 0.9, 0.22, 24, 1, true, Math.PI - 0.25, 0.5), M('#e4cba6', { tex: 'grain', rough: .55, side: true }), g); bk.position.set(0, 0.595, -0.235 + 0.9); // 등판 445×220
+  return g;
+}
 function diningCorner(T) { // 11/3 케이: 붙박이 벤치 대신 기성품 ㄱ자 다이닝 소파(옮길 수 있게) + 식탁 1,600×800 + 맞은편 의자 2
   // 소파: 창 쪽 x0~2150 × 깊이 600(y9760~10360), 왼쪽 벽 쪽 x0~600 × y9200~9760 (왼쪽 총 약 1.16m), 좌석 높이 450, 다리 120
+  if (LVFORE) return foreLounge(KIDS.lv); // 12/13 거실 시안 C·D
   const SW = WASHL ? 1850 : 2150, ST = (SW - 180) / 3; // 12/12 세탁기 확정: 세탁기 문 앞 67cm 남기려고 창가 소파 2.15m → 1.85m
   const body = M(darker(T.seat, .85), { tex: 'fabric', rough: 1 }), seat = M(T.seat, { tex: 'fabric', rough: .95 }), back = M(T.back, { tex: 'fabric', rough: .95 }), leg = M('#3b3a38', { rough: .4, metal: .3 });
   for (const [x, y] of [[40, 9800], [SW - 40, 9800], [40, 10320], [SW - 40, 10320], [40, 9240], [560, 9240], [560, 9760]]) cyl(x, y, 0, 120, 14, 12, leg, 10);
@@ -1607,6 +1668,8 @@ export function audit() {
   if (KSW) { for (const k of ['싱크 앞 서는 자리(60cm)', '건조대 앞(손 닿는 자리)', '키큰장 문 열림(50cm)', '쿡탑 앞(60cm)', '식세기 문 여는 자리', '냉장고 문 열림(60cm)']) delete ZONES[k]; // 12/13 냉장고 오른쪽 안
     Object.assign(ZONES, { '싱크 앞 서는 자리(60cm)': [2960, 900, 3740, 1490], '쿡탑 앞(60cm)': [2960, 1900, 3540, 2480], '식세기 문 여는 자리': [2960, 930, 3560, 1530], '냉장고 문 여는 자리': [3150, 900, 3740, 2710], '전자레인지 앞': [2960, 3080, 3560, 3520] }); } // 12/12: 거실 팬트리장 자리에 세탁기
   if (CUR_LAYOUT.win) { for (const k of ['식탁 의자 빼는 자리(옆)', '식탁 끝 의자 빼는 자리', '의자 뒤 거실 통로(책장 앞)']) delete ZONES[k]; ZONES['책장 앞 통로'] = [2420, 6000, 2720, 8300]; ZONES['창가 식탁 의자 빼는 자리'] = [775, 8230, 2175, 8480]; } for (const sg of CUR_SEGS) if (sg[0] === 'wd') ZONES[`붙박이장 앞(${sg[1]}~${sg[2]})`] = [5470, sg[1], 5995, sg[2]];
+  if (LVFORE) { delete ZONES['창가 식탁 의자 빼는 자리']; if (KIDS.lv === 'C') { ZONES['라운지 의자 빼는 자리'] = [1920, 8200, 2400, 9600]; ZONES['세탁기 앞(라운지)'] = [1200, 9760, 2450, 10360]; } else ZONES['라운지 의자 빼는 자리'] = [700, 8000, 2250, 8440]; } // 12/13 거실 시안 C·D
+  if (LIVNEW) { delete ZONES['창가 식탁 의자 빼는 자리']; delete ZONES['책장 앞 통로']; } // 12/13: 거실 B(소파 동쪽 벽)는 책장·창가 식탁 없음
   root.traverse(o => {
     if (!o.isMesh || o.userData.wall || o.userData.door || o.userData.skip || SKY.includes(o)) return;
     bb.setFromObject(o); const x1 = bb.min.x * 1000, x2 = bb.max.x * 1000, y1 = bb.min.z * 1000, y2 = bb.max.z * 1000, z0 = bb.min.y * 1000, z1 = bb.max.y * 1000;

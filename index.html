@@ -35,7 +35,7 @@
   <div id="chips" class="chips"></div>
   <div id="viewer">
     <div id="loading">3D 불러오는 중…</div>
-    <div id="legend" class="legend" style="display:none"><b>천장 조명 평면도</b><span><i style="background:#ff8a1f"></i>천장 간접등(우물·커튼박스)</span><span><i style="background:#ffb347"></i>가구 아래·상부장 아래·니치 간접등</span><span><i style="background:#2b2b2b;outline:2px solid #fff3d6"></i>마그네틱 레일 + 스팟</span><span><i class="dot" style="background:#fff"></i>매입등(직접등)</span><span><i class="dot" style="background:#d94f9a"></i>벽등</span><span><i class="dot" style="background:#f2c230"></i>펜던트</span><span><i class="ring"></i>실링팬</span></div>
+    <div id="legend" class="legend" style="display:none"><b>천장 조명 평면도</b><span><i style="background:#ff8a1f"></i>천장 간접등(우물·커튼박스)</span><span><i style="background:#ffb347"></i>가구 아래·상부장 아래·니치 간접등</span><span><i style="background:#2b2b2b;outline:2px solid #fff3d6"></i>마그네틱 레일 + 스팟</span><span><i class="dot" style="background:#fff"></i>매입등(직접등)</span><span><i class="dot" style="background:#d94f9a"></i>벽등</span><span><i class="dot" style="background:#f2c230"></i>펜던트</span></div>
     <div id="panoInfo" class="ptinfo2"></div>
     <div class="hint">드래그: 돌리기 · 두 손가락/휠: 확대 · 우클릭/두 손가락 끌기: 이동</div>
   </div>
@@ -135,6 +135,6 @@ function rdraw(m){const g=document.getElementById('rgrid');g.className='rgrid'+(
 document.querySelectorAll('.rtog button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.rtog button').forEach(x=>x.classList.toggle('on',x===b));rdraw(b.dataset.r);});rdraw('day');
 addEventListener('DOMContentLoaded',()=>{if(location.hash==='#render')document.querySelector('#tabs button[data-t=trender]').click();});
 </script>
-<script type="module" src="js/app.js?v=104"></script>
+<script type="module" src="js/app.js?v=105"></script>
 </body>
 </html>
