@@ -38,7 +38,7 @@ export const CONCEPTS = [
     T: { upper: '#f2ede4', niche: '#cdb592', blackout: '#b9b4ad', wall: '#e9e1d3', part: '#ddd2c0', dframe: '#a88763', muntin: true, moru: true, klow: '#cdb592', kWood: true, ctop: '#efe9de', kup: '#f2ede4', tall: '#cdb592', fridge: '#e4dccd', base: '#d9cdb8', seat: '#d8ccb6', back: '#bfae95', table: '#a88763', leg: '#7d6448', chair: '#c2a072', chairStyle: 'rattan', mat: '#e2d6c2', acc: '#a3b18a', duvet: '#ede6d8', head: '#bfa98a', desk: '#b8976d', vanity: '#ddd2bf', curtain: '#efe8db', floor: 'wood', floorc: [222, 204, 174], plank: 220, entry: [208, 198, 182], rug: '#e2d6c2', pendant: '#d9c3a0', lampc: '#efe2c8', khandle: 'groove', shelf: '#e4dccd', kidFrame: '#c9a77c', mCab: '#e4dccd' },
     V: { living: 'daybed', tall: 'cafe', kids: 'floor', arch: true, cove: true, sep: 'shoji', wd: [['van', 6551, 7551], ['wd', 7551, 9317, []]] },
     pal: [['#e9e1d3', '벽 · 베이지 화이트'], ['#decbad', '바닥 · 애쉬 마루'], ['#d8ccb6', '창가 소파 · 리넨'], ['#c2a072', '의자 · 라탄'], ['#a88763', '목재 · 오크 브라운'], ['#a3b18a', '포인트 · 올리브']],
-    inter: ['낮은 가구·라탄 의자·리넨으로 차분하게', '확장부 하리(상부 보)를 아치로 마감해 부드러운 선(벨류 사례)', '우드 간살 양개 중문(유리 없음)'],
+    inter: ['낮은 가구·라탄 의자·리넨으로 차분하게', '확장부 하리(상부 보)를 아치로 마감해 부드러운 선(벨류 사례)', '우드 간살 3연동 중문(유리 없음)'],
     eff: ['거실 창가: 기성품 ㄱ자 다이닝 소파(창 쪽 약 2.15m + 왼쪽 벽 약 1.16m) + 식탁 1,600×800 + 맞은편 의자 2, 가운데는 비워 둔 거실', '키큰장 가운데 열린 홈카페 칸(원목 안쪽, 위 간접등)', '아이방: 비비엔다 범퍼침대 120×170'],
     sep: '안방↔서재: 문 없이 트임(11/3) · 붙박이장: ㄴ자 붙박이장 + 화장대(폭 100cm), 거울문 없이 단정하게',
     ref: '벨류인테리어(하리 아치), 원앙마을 사례(발코니 단높임)', views: ['living', 'kids1']
