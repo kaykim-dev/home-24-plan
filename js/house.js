@@ -27,7 +27,7 @@ export const KIDS = { k1: 'B', k2: 'C', jm: 'B', kc: 'A', lv: 'A', dn: 'A' };
   if (sp) { const k = sp.get('kitchen'); /* 12/13: 창가 냉장고 안(일자·ㄱ자) 폐기 → 옛 주소는 기본 */ if ((sp.get('kc') || '').toUpperCase() === 'I') KIDS.dn = 'B'; if (sp.get('living') === 'new') KIDS.lv = 'B'; } }
 export const KIDS_PLANS = {
   kc: { // 12/13 케이: 창가 냉장고 안(B~H)은 구조상 불가(싱크 밑 분배기·하수)라 뺌 → 냉장고 왼쪽/오른쪽 2개. 창 위 상부장은 모든 안(확정)
-    A: ['냉장고 왼쪽(지금 안)', '냉장고·냉동고·김치냉장고장은 왼쪽(서쪽) 벽, 싱크는 창 아래 그대로, 인덕션은 오른쪽(동쪽) 조리대. 창 위 상부장(확정).'],
+    A: ['냉장고 왼쪽(지금 안)', '냉장고·냉동고·김치냉장고장은 왼쪽(서쪽) 벽, 싱크는 창 아래 그대로, 인덕션은 오른쪽(동쪽) 조리대. 창 위 상부장(확정, 양옆 상부장과 같은 1.5m 높이로 창을 줄임).'],
     B: ['냉장고 오른쪽', '냉장고장(1.83m)을 오른쪽(동쪽) 벽으로, 조리대는 왼쪽(서쪽) 벽 일자 3.3m(식세기·도마·인덕션·커피머신·전자레인지), 싱크는 창 아래 그대로(배관 못 옮김), 건조대는 창 쪽 오른쪽 구석. 실장님 12/12 스케치업 안. 통로는 A와 같은 약 82cm. 창 위 상부장(확정).'],
   },
   dn: {
@@ -915,7 +915,7 @@ export function buildHouse(scene, T, V) {
   // 싱크 왼쪽: 2단 대형 건조대 (키큰장 옆 안쪽 칸)
   dishRack(2365, 300, 2845, 780, 900);
   // 상부장: 건조대 위 + 오른쪽 전부 (후드 일체형)
-  { const g = grp(2590, 563, 'E'); cabinet(g, 600, 500, 1650, CEIL - 1650, { color: T.upper || T.kup, doors: 1, handle: 'none', toe: 0 }); } // 11/2: 건조대 답답함 → 1,650으로 올림(상판 위 약 75cm), 키큰장 윗장과 선 맞춤 // 건조대 위: 키큰장 폭(500)으로 벽까지, 문은 창 쪽(동쪽)으로
+  { const g = grp(2590, 563, 'E'); cabinet(g, 600, 500, 1500, CEIL - 1500, { color: T.upper || T.kup, doors: 1, handle: 'none', toe: 0 }); } // 12/13 케이: 창 위·오른쪽 상부장과 같은 1,500 (건조대 꼭대기 1,420) // 11/2: 건조대 답답함 → 1,650으로 올림(상판 위 약 75cm), 키큰장 윗장과 선 맞춤 // 건조대 위: 키큰장 폭(500)으로 벽까지, 문은 창 쪽(동쪽)으로
   } else if (KLINE) { // 일자안: 싱크를 오른쪽 조리대 창 쪽 끝으로(식세기 바로 옆)
     B(3900, 380, 4390, 1240, 885, 902, M('#a9b0b6', { rough: 0.35, metal: 0.8 }), 6); B(3920, 400, 4370, 1220, 880, 903, M('#8e969d', { rough: 0.4, metal: 0.7 }), 10);
     const fm = T.faucet === 'brass' ? M('#b8955a', { rough: .3, metal: .9 }) : METAL(); cyl(4410, 810, 900, 960, 28, 28, fm); cyl(4410, 810, 960, 1280, 13, 13, fm); B(4200, 800, 4410, 820, 1262, 1280, fm, 4); cyl(4210, 810, 1220, 1262, 14, 14, fm);
@@ -924,7 +924,7 @@ export function buildHouse(scene, T, V) {
   if (EASTR) { const g = grp(4280, (263 + 3010) / 2, 'W'); cabinet(g, 3010 - 263, 350, 1500, CEIL - 1500, { color: T.kup, doors: 5, handle: 'none', toe: 0, wood: !!T.kupWood }); }
   if (EASTR) B(4105, 1930, 4440, 2510, 1480, 1500, M('#cfd2d5', { metal: .6, rough: .3 })); // 슬라이드 후드 (11/3: 인덕션 따라 이동)
   if (EASTR) for (const [x1, y1, x2, y2] of [[4110, 275, 4125, 3000]]) B(x1, y1, x2, y2, 1490, 1496, M('#fff8e8', { emissive: '#fff1d0', ei: 1.6 })).userData.wall = true;
-  if (!KNEW) B(2830, 275, 2840, 850, 1640, 1646, M('#fff8e8', { emissive: '#fff1d0', ei: 1.6 })).userData.wall = true; // 건조대 위 조명
+  if (!KNEW) B(2830, 275, 2840, 850, 1490, 1496, M('#fff8e8', { emissive: '#fff1d0', ei: 1.6 })).userData.wall = true; // 건조대 위 조명
   // 인덕션 (11/3 케이: 싱크에서 더 멀리, 오른쪽 하부장 4번째 칸 위. 2번째 칸은 식세기)
   if (EASTR) B(3940, 1930, 4400, 2510, 900, 907, M('#111111', { rough: 0.1 }), 4);
   if (EASTR) for (const [x, y, r] of [[4060, 2070, 95], [4260, 2070, 80], [4160, 2350, 110]]) { const t = addMesh(new THREE.TorusGeometry(r * S, 0.0015, 4, 40), M('#555')); t.rotation.x = Math.PI / 2; t.position.set(x * S, 0.909, y * S); }
@@ -939,13 +939,14 @@ export function buildHouse(scene, T, V) {
   // 식기세척기(빌트인, 문은 하부장과 같은 면): 11/3 케이 → 한 칸 더 오른쪽 y1330~1930(인덕션 바로 앞 칸)
   if (EASTR) { B(3851, 1330, 3856, 1930, 100, 860, M(darker(K, .97), { rough: .5 }), 2).userData.skip = true; B(3849, 1360, 3852, 1900, 800, 840, M('#2b2b2b', { rough: .3 }), 3).userData.skip = true; }
   // 12/13 케이 확정: 창 위 상부장(모든 안). 깊이 350, 바닥 1,800(창은 상판~1.8m 보임)
-  if (!KNEW) cabinet(grp((2840 + 4105) / 2, 438, 'S'), 4105 - 2840, 350, 1800, CEIL - 1800, { color: T.kup, doors: 3, handle: 'none', toe: 0, wood: !!T.kupWood });
+  if (!KNEW) B(2850, 620, 4100, 635, 1490, 1496, M('#fff8e8', { emissive: '#fff1d0', ei: 1.6 })).userData.wall = true; // 12/13 케이: 창을 줄여 양옆 상부장과 같은 높이(1,500)
+  if (!KNEW) cabinet(grp((2840 + 4105) / 2, 438, 'S'), 4105 - 2840, 350, 1500, CEIL - 1500, { color: T.kup, doors: 3, handle: 'none', toe: 0, wood: !!T.kupWood });
   if (KSW) { // 12/13 케이: 냉장고 오른쪽 안(실장님 12/12 스케치업). 싱크는 창 아래 그대로, 서쪽 벽 조리대 일자, 동쪽 벽 냉장고장
     const yW = 3570, fm = T.faucet === 'brass' ? M('#b8955a', { rough: .3, metal: .9 }) : METAL();
     cabinet(grp(2640, (263 + yW) / 2, 'E'), yW - 263, 600, 0, 870, { color: K, doors: 6, handle: kH, wood: kWood });
     cabinet(grp((2940 + 4455) / 2, 563, 'S'), 4455 - 2940, 600, 0, 870, { color: K, drawers: [290, 290, 190], drawerCols: 3, handle: kH, wood: kWood });
     countertop(2330, 253, 4465, 885, 870, T.ctop); countertop(2330, 885, 2950, yW + 10, 870, T.ctop);
-    B(2340, 275, 2352, yW, 900, 1500, spl); B(2340, 263, 2900, 275, 900, 1500, spl); B(2900, 263, 3820, 275, 900, 1100, spl); B(3820, 263, 4455, 275, 900, 1800, spl);
+    B(2340, 275, 2352, yW, 900, 1500, spl); B(2340, 263, 2900, 275, 900, 1500, spl); B(2900, 263, 3820, 275, 900, 1100, spl); B(3820, 263, 4455, 275, 900, 1500, spl);
     B(2880, 330, 3840, 794, 885, 902, M('#a9b0b6', { rough: 0.35, metal: 0.8 }), 6); B(2900, 350, 3820, 774, 880, 903, M('#8e969d', { rough: 0.4, metal: 0.7 }), 10); // 싱크(그대로)
     cyl(3360, 300, 900, 960, 28, 28, fm); cyl(3360, 300, 960, 1280, 13, 13, fm); B(3350, 300, 3370, 500, 1262, 1280, fm, 4); cyl(3360, 490, 1220, 1262, 14, 14, fm);
     dishRack(3900, 300, 4400, 780, 900); // 건조대: 창 쪽 오른쪽 구석(냉장고장 옆)
@@ -958,7 +959,8 @@ export function buildHouse(scene, T, V) {
     B(2385, 3080, 2795, 3520, 900, 1190, M('#dcdfe2', { rough: 0.35, metal: .4 }), 10); B(2795, 3120, 2801, 3420, 930, 1160, M('#1d1d1d', { rough: .1 }), 3); // 전자레인지(끝)
     cabinet(grp(2515, (613 + yW) / 2, 'E'), yW - 613, 350, 1500, CEIL - 1500, { color: T.kup, doors: 6, handle: 'none', toe: 0, wood: !!T.kupWood }); // 서쪽 상부장
     B(2675, 630, 2690, yW - 20, 1490, 1496, M('#fff8e8', { emissive: '#fff1d0', ei: 1.6 })).userData.wall = true;
-    cabinet(grp((2340 + 4455) / 2, 438, 'S'), 4455 - 2340, 350, 1800, CEIL - 1800, { color: T.kup, doors: 5, handle: 'none', toe: 0, wood: !!T.kupWood }); // 창 위 상부장
+    B(2700, 620, 4440, 635, 1490, 1496, M('#fff8e8', { emissive: '#fff1d0', ei: 1.6 })).userData.wall = true;
+    cabinet(grp((2340 + 4455) / 2, 438, 'S'), 4455 - 2340, 350, 1500, CEIL - 1500, { color: T.kup, doors: 5, handle: 'none', toe: 0, wood: !!T.kupWood }); // 창 위 상부장
     const fy0 = 890, fy1 = fy0 + 1829, hm = T.khandle === 'brass' ? M('#b8955a', { rough: .3, metal: .9 }) : METAL();
     cabinet(grp(4105, (fy0 + fy1) / 2, 'W'), 1829, 700, 0, 1880, { color: T.fridge, doors: 3, handle: 'none', toe: 0, gloss: !T.fridgeWood, wood: !!T.fridgeWood });
     for (const y of [fy0 + 600, fy0 + 1210, fy0 + 1820]) B(3733, y - 30, 3755, y - 15, 700, 1500, hm, 4);
