@@ -326,6 +326,7 @@ function pendant(cx, cy, zBottom, col = '#e9e2d5', style = 'dome') {
   else { shade = addMesh(new THREE.CylinderGeometry(0.06, 0.18, 0.2, 32, 1, true), mat); shade.position.set(cx * S, (zBottom + 100) * S, cy * S); }
   const bulb = addMesh(new THREE.SphereGeometry(0.04, 16, 8), M('#fff6e0', { emissive: '#ffe8b8', ei: 2.5 }), null, false); bulb.position.set(cx * S, (zBottom + 30) * S, cy * S);
   const L = new THREE.PointLight('#ffe2b0', 2.2, 4.5, 2); L.position.set(cx * S, (zBottom - 40) * S, cy * S); root.add(L);
+  return [shade, bulb];
 }
 function coveRoom(x1, y1, x2, y2) { // 방 천장 둘레 전체 간접등(우물천장/등박스 라인)
   LIGHT_PLAN.push({ k: 'room', x1, y1, x2, y2 });
@@ -560,6 +561,13 @@ function floorZone(x1, y1, x2, y2, tex, rough = 0.6, rep = 2000, name = 'FLOOR')
 }
 
 // ---------- house ----------
+export const DIMS = []; export const DIM_MESH = []; export const TOP_HIDE = []; // TOP_HIDE: 치수 볼 때(위에서) 가리는 펜던트 // 12/13 케이: 주방·식탁 자리 치수(통로·앉는 폭) [x, y, z, 글자]
+function dim(x1, y1, x2, y2, text, z = 940) { // 빨간 치수선 + 양 끝 눈금 + 가운데 글자
+  const m = M('#d83a2e', { emissive: '#d83a2e', ei: 0.6 }), h = x2 - x1 > y2 - y1;
+  const add = o => { o.userData.skip = true; o.castShadow = false; DIM_MESH.push(o); };
+  if (h) { add(B(x1, y1 - 12, x2, y1 + 12, z, z + 10, m)); add(B(x1 - 4, y1 - 60, x1 + 4, y1 + 60, z, z + 8, m)); add(B(x2 - 4, y1 - 60, x2 + 4, y1 + 60, z, z + 8, m)); DIMS.push([(x1 + x2) / 2, y1, z, text]); }
+  else { add(B(x1 - 12, y1, x1 + 12, y2, z, z + 10, m)); add(B(x1 - 60, y1 - 4, x1 + 60, y1 + 4, z, z + 8, m)); add(B(x1 - 60, y2 - 4, x1 + 60, y2 + 4, z, z + 8, m)); DIMS.push([x1, (y1 + y2) / 2, z, text]); }
+}
 export const LABELS = [
   ['거실·놀이', 1500, 9800], ['주방', 3300, 2000], ['안방', 4600, 7300], ['아이방 1', 900, 2700], ['아이방 2', 5800, 2400], ['욕실', 5350, 4950], ['전실', 620, 5100], ['식탁', 1050, 7500], ['세탁 부스', 6000, 10000], ['안방 확장', 4000, 10000], ['아기 책장', 2900, 7600], ['화장대', 6300, 7850]
 ];
@@ -728,7 +736,7 @@ export function buildHouse(scene, T, V) {
   KSW = KIDS.kc === 'B'; KLC = KIDS.dn === 'C'; KLI = KIDS.dn === 'B' || KLC; KLINE = false; KLD = false; KLX = ''; KL2 = false; KNEW = KSW; // 12/13: 옛 B~H(창가 냉장고)는 끔 LIVNEW = KIDS.lv === 'B';
   LABELS[7][0] = LIVNEW ? '거실' : '식탁'; LABELS[8][0] = WASHL ? '세탁기' : '세탁 부스'; LABELS[8][1] = WASHL ? 2950 : 6000; LABELS[8][2] = WASHL ? 9300 : 10000; LABELS[10][0] = LIVNEW ? '소파' : '아기 책장'; LABELS[10][1] = LIVNEW ? 2400 : 2900;
   if (root) { scene.remove(root); root.traverse(o => { if (o.geometry) o.geometry.dispose(); }); }
-  root = new THREE.Group(); scene.add(root); CEIL_ONLY.length = 0; LIGHT_PLAN.length = 0; WALLS.length = 0; SKY.length = 0;
+  root = new THREE.Group(); scene.add(root); DIMS.length = 0; DIM_MESH.length = 0; TOP_HIDE.length = 0; CEIL_ONLY.length = 0; LIGHT_PLAN.length = 0; WALLS.length = 0; SKY.length = 0;
   const wallM = M(T.wall, { rough: 0.92, tex: 'paint' }); const capM = M('#4d4b47', { rough: 0.9 });
   const wallMats = [wallM, wallM, capM, wallM, wallM, wallM];
   const partM = M(T.part, { rough: 0.9, tex: 'paint' }); const partMats = [partM, partM, capM, partM, partM, partM];
@@ -968,6 +976,7 @@ export function buildHouse(scene, T, V) {
     cabinet(grp(4105, (fy0 + fy1) / 2, 'W'), 1829, 700, 1880, CEIL - 1880, { color: T.upper || T.kup, doors: 3, handle: 'none', toe: 0 });
     cabinet(grp(4105, (fy1 + 3010) / 2, 'W'), 3010 - fy1, 700, 0, CEIL, { color: T.upper || T.kup, doors: 1, handle: 'none', toe: 0 }); // 끝 슬림장
   }
+  if (KSW) dim(2940, 2300, 3755, 2300, '주방 통로 82cm', 1950); else if (!KNEW) dim(3040, 2300, 3855, 2300, '주방 통로 82cm', 1950);
   // 키큰장 변형
   const eastSide = (k) => { // E~H: 동쪽 벽 x3855~4455, y1600~3010 (냉장고 문 열 자리 y963~1600 비움, 아이방2 문 y3030 전까지)
     const y1 = 1600, y2 = 3010, cy = (y1 + y2) / 2, W = y2 - y1;
@@ -1053,16 +1062,26 @@ export function buildHouse(scene, T, V) {
     };
     const body = (x1, y1, x2, y2) => { const g = grp((x1 + x2) / 2, (y1 + y2) / 2, 'N'); cabinet(g, x2 - x1, y2 - y1, 0, 870, { color: K, doors: Math.max(2, Math.round((x2 - x1) / 450)), handle: kH, wood: kWood }); };
     if (q === 'isl') { // 12/13 케이: 식탁 자리에 아일랜드, 아이방1 문틀 선(x2040)부터 길게. B = 끊긴 ㄴ자, C = 서쪽 줄 끝과 이어진 ㄴ자. 하부 우드(이케아 사진 톤)
-      const x1 = 2040, x2 = 3570, yN = 4170, yS = 4870, OAK = '#b98b5e', wd = M(OAK, { tex: 'grainV', rough: 0.55 });
-      const xc = KLC ? 2940 : 2340; // 북쪽(주방 쪽) 문을 쓸 수 있는 시작점: 서쪽은 벽 끝(x2040~2340), C는 이어진 칸 뒤까지 막힘
-      cabinet(grp((xc + x2 - 20) / 2, yN + 225, 'N'), x2 - 20 - xc, 450, 0, 870, { color: OAK, wood: true, doors: KLC ? 2 : 3, handle: kH });
-      B(x1 + 20, yN, xc, yN + 450, 0, 870, wd); // 막힌 칸
+      // 12/13 케이: ㄴ자 안쪽 코너(주방 쪽 x2940~3570)는 하부장 없이 무릎 넣고 앉는 자리(1석, 폭 63cm)
+      const x1 = 2040, x2 = 3570, yN = 4170, yS = 4870, xo = 2940, OAK = '#b98b5e', wd = M(OAK, { tex: 'grainV', rough: 0.55 });
+      if (!KLC) cabinet(grp((2340 + xo) / 2, yN + 225, 'N'), xo - 2340, 450, 0, 870, { color: OAK, wood: true, doors: 1, handle: kH }); // 끊긴 안: 냉장고장 끝 쪽 수납 1칸(문 북쪽)
+      B(x1 + 20, yN, KLC ? xo : 2340, yN + 450, 0, 870, wd); // 막힌 칸(벽 끝 뒤 / 이어진 코너)
       countertop(x1, yN, x2, yS, 870, T.ctop);
-      B(x1, yN, x1 + 20, yS, 0, 870, wd); B(x2 - 20, yN, x2, yS, 0, 870, wd); B(x1 + 20, yN + 450, x2 - 20, yN + 470, 0, 870, wd); // 양 끝·복도 쪽 무릎판 우드
+      B(x1, yN, x1 + 20, yS, 0, 870, wd); B(x2 - 20, yN, x2, yS, 0, 870, wd); B(x1 + 20, yN + 450, xo, yN + 470, 0, 870, wd); // 양 끝·복도 쪽 무릎판(수납 있는 곳만)
+      B(xo - 20, yN, xo, yN + 450, 0, 870, wd); // 코너 자리 옆판
       if (KLC) { cabinet(grp(2640, (3570 + yN) / 2, 'E'), yN - 3570, 600, 0, 870, { color: OAK, wood: true, doors: 1, handle: kH }); countertop(2330, 3560, 2950, yN + 5, 870, T.ctop); }
-      for (const sx of [x1 + 300, (x1 + x2) / 2, x2 - 300]) stool(sx, yS + 140);
-      for (const px of [x1 + 450, x2 - 450]) pendant(px, (yN + yS) / 2, 1550, '#2a2a2a', 'dome');
-    } else if (q === 'kL' || q === 'table' || q === 'kline') { const KL = q === 'kline', KG = q === 'kL'; // kline = 일자 주방안: 식탁 세로로, 서쪽 벽 벤치 + 양 끝 의자 // 12/11 케이: 지금 쓰는 식탁(사진) 그대로 - 연회색 세라믹 상판(둥근 모서리)·월넛 다리 1,600×800, 냉장고장 쪽 패브릭 벤치, 거실 쪽 월넛 쉘 의자 2(연회색·진회색)
+      const sw = (x2 - x1) / 3; for (let i = 0; i < 3; i++) stool(x1 + sw * (i + 0.5), yS + 140); // 복도 쪽 3석(1석 51cm)
+      stool((xo + x2) / 2, yN - 290); // 코너(주방 쪽) 1석
+      for (const px of [x1 + 450, x2 - 450]) TOP_HIDE.push(...pendant(px, (yN + yS) / 2, 1550, '#2a2a2a', 'dome'));
+      // 치수
+      dim(x1, yS + 520, x2, yS + 520, '아일랜드 길이 1,530'); dim(x1 - 140, yN, x1 - 140, yS, '깊이 700');
+      for (let i = 0; i < 3; i++) dim(x1 + sw * i + 15, yS + 330, x1 + sw * (i + 1) - 15, yS + 330, '1석 51cm');
+      dim(x2 + 40, yS - 110, x2 + 40, yS + 260, '무릎 26cm');
+      dim(xo, yN - 640, x2, yN - 640, '코너 자리 63cm(1석)'); dim(xo + 80, yN - 600, xo + 80, yN, '의자 자리 60cm');
+      dim(x2, 4500, 4250, 4500, '옆 통로 68cm');
+      if (!KLC) dim(2190, KSW ? 3570 : 3570, 2190, yN, '틈 60cm');
+    } else if (q === 'kL' || q === 'table' || q === 'kline') { if (q === 'table') { dim(2100, 5150, 3700, 5150, '식탁 1,600'); dim(3700, 4570, 4250, 4570, '옆 통로 55cm'); }
+ const KL = q === 'kline', KG = q === 'kL'; // kline = 일자 주방안: 식탁 세로로, 서쪽 벽 벤치 + 양 끝 의자 // 12/11 케이: 지금 쓰는 식탁(사진) 그대로 - 연회색 세라믹 상판(둥근 모서리)·월넛 다리 1,600×800, 냉장고장 쪽 패브릭 벤치, 거실 쪽 월넛 쉘 의자 2(연회색·진회색)
       const x1 = KG ? 3600 : KL ? 2720 : 2100, x2 = KG ? 4400 : KL ? 3520 : 3700, tN = KG ? 1600 : KL ? 3020 : FY2 + 600, tS = KG ? 3200 : KL ? 4620 : tN + 800;
       const wal = M('#4a3527', { tex: 'grain', rough: 0.5 }), topM = M('#d9d8d3', { rough: 0.35 }), fabL = M('#e2e0db', { tex: 'fabric', rough: 0.95 });
       B(x1, tN, x2, tS, 720, 742, topM, 60); B(x1 + 70, tN + 70, x2 - 70, tS - 70, 650, 720, wal, 4);

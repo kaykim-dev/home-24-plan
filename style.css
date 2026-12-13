@@ -72,3 +72,5 @@ footer{text-align:center;color:#9a9288;font-size:12px;padding:20px}
 
 /* 11/5 아이방 배치안 */
 .kidsbar{background:#f3f6f4;border:1px solid #d6e2da;border-radius:12px;padding:8px 10px;margin:8px 0}.kidsbar .krow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0}.kidsbar span{font:800 14px Pretendard,sans-serif;color:#2f5d46;margin-right:4px}.kidsbar button{border:1px solid #cfdcd2;background:#fff;border-radius:10px;padding:7px 11px;font:500 13.5px Pretendard,sans-serif;cursor:pointer}.kidsbar button.on{background:#2f5d46;border-color:#2f5d46;color:#fff}.kidsbar .knote{flex-basis:100%;margin:2px 0 6px;font:500 13.5px/1.5 Pretendard,sans-serif;color:#33443a}
+
+.dim{background:#fff;color:#c62f24;border:1px solid #d83a2e;font:700 11px Pretendard,sans-serif;padding:2px 6px;border-radius:6px;white-space:nowrap}

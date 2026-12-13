@@ -8,9 +8,9 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 RectAreaLightUniformsLib.init();
-import { buildHouse, LABELS, CEIL_ONLY, OUTSIDE, LIGHT_PLAN, audit, preloadReal, KIDS, KIDS_PLANS } from './house.js?v=90';
+import { buildHouse, LABELS, CEIL_ONLY, OUTSIDE, LIGHT_PLAN, audit, preloadReal, KIDS, KIDS_PLANS, DIMS, DIM_MESH, TOP_HIDE } from './house.js?v=91';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { CONCEPTS, VIEWS, VIEW_ORDER } from './concepts.js?v=49';
+import { CONCEPTS, VIEWS, VIEW_ORDER } from './concepts.js?v=50';
 
 const wrap = document.getElementById('viewer');
 const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
@@ -56,7 +56,10 @@ function addLabels(group, V = {}) {
     const d = document.createElement('div'); d.className = 'lbl'; d.textContent = t;
     const o = new CSS2DObject(d); o.position.set(x / 1000, 2.45, y / 1000); group.add(o); labelObjs.push(o);
   }
+  for (const [x, y, z, t] of DIMS) { const d = document.createElement('div'); d.className = 'dim'; d.textContent = t; // 12/13 치수 글자
+    const o = new CSS2DObject(d); o.position.set(x / 1000, (z + 60) / 1000, y / 1000); group.add(o); labelObjs.push(o); dimObjs.push(o); }
 }
+const dimObjs = [];
 
 let needs = true, current = null, curView = 'overview', tween = null;
 function resize() {
@@ -86,7 +89,7 @@ function setConcept(i) {
   document.querySelectorAll('#chips button').forEach((b, k) => b.classList.toggle('on', k === i));
   document.getElementById('loading').style.display = 'flex';
   setTimeout(() => {
-    labelObjs.forEach(o => o.element.remove()); labelObjs.length = 0;
+    labelObjs.forEach(o => o.element.remove()); labelObjs.length = 0; dimObjs.length = 0;
     const g = buildHouse(scene, c.T, c.V); addLabels(g, c.V); curRoot = g; applyLightMode(g); addDecor(g); applyCabOpen(g);
     renderInfo(c); needs = true;
     document.getElementById('loading').style.display = 'none';
@@ -244,7 +247,7 @@ function renderKids() {
   for (const [r, title] of [['kc', '주방 시안'], ['dn', '식탁 자리'], ['lv', '거실 시안'], ['jm', '중문 시안'], ['k1', '아이방 1 배치'], ['k2', '아이방 2 배치']]) {
     const row = document.createElement('div'); row.className = 'krow'; row.innerHTML = `<span>${title}</span>`;
     for (const [key, [name]] of Object.entries(KIDS_PLANS[r])) { const b = document.createElement('button'); b.innerHTML = `<b>${key}</b> ${name}`; b.classList.toggle('on', KIDS[r] === key);
-      b.onclick = () => { KIDS[r] = key; renderKids(); const u = new URL(location.href); u.searchParams.set(r, key); u.searchParams.delete('v'); if (r === 'kc') u.searchParams.delete('kitchen'); if (r === 'lv') u.searchParams.delete('living'); history.replaceState(null, '', u); setConcept(CONCEPTS.indexOf(current)); setTimeout(() => goView(r === 'kc' || r === 'dn' ? 'klineTop' : r === 'lv' ? 'livTop' : r === 'jm' ? 'jungmunTop' : r === 'k1' ? 'kids1Top' : 'kids2Top'), 80); };
+      b.onclick = () => { KIDS[r] = key; renderKids(); const u = new URL(location.href); u.searchParams.set(r, key); u.searchParams.delete('v'); if (r === 'kc') u.searchParams.delete('kitchen'); if (r === 'lv') u.searchParams.delete('living'); history.replaceState(null, '', u); setConcept(CONCEPTS.indexOf(current)); setTimeout(() => goView(r === 'kc' || r === 'dn' ? 'dimTop' : r === 'lv' ? 'livTop' : r === 'jm' ? 'jungmunTop' : r === 'k1' ? 'kids1Top' : 'kids2Top'), 80); };
       row.appendChild(b); }
     const n = document.createElement('p'); n.className = 'knote'; n.textContent = `${KIDS[r]}안: ${KIDS_PLANS[r][KIDS[r]][1]}`; row.appendChild(n);
     bar.appendChild(row);
@@ -262,7 +265,7 @@ function loop(now) {
   controls.update();
   if (!needs) return; needs = false;
   const over = camera.position.y > 5;
-  labelObjs.forEach(o => o.visible = over); CEIL_ONLY.forEach(o => o.visible = camera.position.y < 2.25); OUTSIDE.forEach(o => o.visible = camera.position.y < 3 && lightMode !== 'night' && lightMode !== 'nightAll');
+  labelObjs.forEach(o => o.visible = over); const dv = camera.position.y > 2.4; dimObjs.forEach(o => o.visible = dv); DIM_MESH.forEach(o => o.visible = dv); TOP_HIDE.forEach(o => o.visible = !dv); CEIL_ONLY.forEach(o => o.visible = camera.position.y < 2.25); OUTSIDE.forEach(o => o.visible = camera.position.y < 3 && lightMode !== 'night' && lightMode !== 'nightAll');
   scene.background.set(lightMode === 'night' || lightMode === 'nightAll' ? '#10141c' : over ? '#eef0f1' : '#dfe8ee');
   if (pano) { renderer.render(scene, camera); return; }
   composer.render(); labelR.render(scene, camera);
