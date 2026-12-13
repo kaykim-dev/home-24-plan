@@ -316,6 +316,16 @@ function chair(cx, cy, facing, T, style = 'wood') {
   if (style !== 'fabric') B(-190, -210, 190, -200, 560, 590, wood, 4, g);
   return g;
 }
+function barChair(cx, cy, facing) { // 12/13 케이 사진: 흰 쉘 좌판 + 낮은 곡선 등받이 + 크롬 썰매 다리·발받침(이케아 GLENN 느낌). facing 'S' = 북쪽(아일랜드)을 보고 앉음
+  const g = grp(cx, cy, facing), wh = M('#f4f3ef', { rough: 0.35, side: true }), cr = METAL(), up = new THREE.Vector3(0, 1, 0);
+  const rod = (ax, ay, az, bx, by, bz, r = 9) => { const p0 = new THREE.Vector3(ax * S, az * S, ay * S), p1 = new THREE.Vector3(bx * S, bz * S, by * S), d = p1.clone().sub(p0);
+    const m = addMesh(new THREE.CylinderGeometry(r * S, r * S, d.length(), 10), cr, g); m.position.copy(p0.clone().add(p1).multiplyScalar(0.5)); m.quaternion.setFromUnitVectors(up, d.normalize()); };
+  for (const sx of [-1, 1]) { rod(sx * 215, -250, 10, sx * 215, 250, 10); rod(sx * 215, 250, 10, sx * 180, 150, 630); rod(sx * 215, -250, 10, sx * 180, -150, 630); }
+  rod(-200, -207, 270, 200, -207, 270); rod(-180, 150, 630, 180, 150, 630); rod(-180, -150, 630, 180, -150, 630); // 발받침 + 좌판 받침
+  B(-205, -190, 205, 200, 635, 660, wh, 70, g); // 좌판
+  const bk = addMesh(new THREE.CylinderGeometry(0.2, 0.19, 0.17, 28, 1, true, -1.0, 2.0), wh, g); bk.position.set(0, 0.75, -0.01); bk.rotation.x = 0.1; // 등받이 = 로컬 +z(뒤) // 낮은 곡선 등받이
+  return g;
+}
 function pendant(cx, cy, zBottom, col = '#e9e2d5', style = 'dome') {
   LIGHT_PLAN.push({ k: 'pend', x: cx, y: cy });
   CEIL_ONLY.push(cyl(cx, cy, zBottom + 150, CEIL, 2.5, 2.5, M('#333'), 6));
@@ -1070,8 +1080,8 @@ export function buildHouse(scene, T, V) {
       B(x1, yN, x1 + 20, yS, 0, 870, wd); B(x2 - 20, yN, x2, yS, 0, 870, wd); B(x1 + 20, yN + 450, x2 - 20, yN + 470, 0, 870, wd); // 양 끝·복도 쪽 무릎판(12/13 케이: 코너 자리도 가운데 막음 → 주방 쪽 무릎 45cm, 복도 쪽 23cm)
       B(xo - 20, yN, xo, yN + 450, 0, 870, wd); // 코너 자리 옆판
       if (KLC) { cabinet(grp(2640, (3570 + yN) / 2, 'E'), yN - 3570, 600, 0, 870, { color: OAK, wood: true, doors: 1, handle: kH }); countertop(2330, 3560, 2950, yN + 5, 870, T.ctop); }
-      const sw = (x2 - x1) / 3; for (let i = 0; i < 3; i++) stool(x1 + sw * (i + 0.5), yS + 140); // 복도 쪽 3석(1석 51cm)
-      stool((xo + x2) / 2, yN - 290); // 코너(주방 쪽) 1석
+      const sw = (x2 - x1) / 3; for (let i = 0; i < 3; i++) barChair(x1 + sw * (i + 0.5), yS + 170, 'S'); // 복도 쪽 3석(1석 51cm), 12/13 케이 사진 의자
+      barChair((xo + x2) / 2, yN - 260, 'N'); // 코너(주방 쪽) 1석
       for (const px of [x1 + 450, x2 - 450]) TOP_HIDE.push(...pendant(px, (yN + yS) / 2, 1550, '#2a2a2a', 'dome'));
       // 치수
       dim(x1, yS + 520, x2, yS + 520, '아일랜드 길이 1,530'); dim(x1 - 140, yN, x1 - 140, yS, '깊이 700');
