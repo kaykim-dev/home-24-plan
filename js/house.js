@@ -1077,7 +1077,7 @@ export function buildHouse(scene, T, V) {
       if (!KLC) cabinet(grp((2340 + xo) / 2, yN + 225, 'N'), xo - 2340, 450, 0, 870, { color: OAK, wood: true, doors: 1, handle: kH }); // 끊긴 안: 냉장고장 끝 쪽 수납 1칸(문 북쪽)
       B(x1 + 20, yN, KLC ? xo : 2340, yN + 450, 0, 870, wd); // 막힌 칸(벽 끝 뒤 / 이어진 코너)
       countertop(x1, yN, x2, yS, 870, T.ctop);
-      B(x1, yN, x1 + 20, yS, 0, 870, wd); B(x2 - 20, yN, x2, yS, 0, 870, wd); B(x1 + 20, yN + 450, x2 - 20, yN + 470, 0, 870, wd); // 양 끝·복도 쪽 무릎판(12/13 케이: 코너 자리도 가운데 막음 → 주방 쪽 무릎 45cm, 복도 쪽 23cm)
+      B(x1, yN, x1 + 20, yS, 0, 870, wd); B(x2 - 20, yN, x2, yS, 0, 870, wd); B(x1 + 20, yN + 450, xo, yS - 300, 0, 870, wd); B(xo, yN + 300, x2 - 20, yS - 300, 0, 870, wd); // 양 끝 + 가운데 막음(12/13 케이: 무릎 공간은 상판 끝에서 30cm씩, 복도 쪽·코너 자리 모두)
       B(xo - 20, yN, xo, yN + 450, 0, 870, wd); // 코너 자리 옆판
       if (KLC) { cabinet(grp(2640, (3570 + yN) / 2, 'E'), yN - 3570, 600, 0, 870, { color: OAK, wood: true, doors: 1, handle: kH }); countertop(2330, 3560, 2950, yN + 5, 870, T.ctop); }
       const sw = (x2 - x1) / 3; for (let i = 0; i < 3; i++) barChair(x1 + sw * (i + 0.5), yS + 170, 'S'); // 복도 쪽 3석(1석 51cm), 12/13 케이 사진 의자
@@ -1086,8 +1086,8 @@ export function buildHouse(scene, T, V) {
       // 치수
       dim(x1, yS + 520, x2, yS + 520, '아일랜드 길이 1,530'); dim(x1 - 140, yN, x1 - 140, yS, '깊이 700');
       for (let i = 0; i < 3; i++) dim(x1 + sw * i + 15, yS + 330, x1 + sw * (i + 1) - 15, yS + 330, '1석 51cm');
-      dim(x2 + 40, yN + 470, x2 + 40, yS, '무릎 23cm');
-      dim(xo, yN - 640, x2, yN - 640, '코너 자리 63cm(1석)'); dim(xo + 80, yN - 600, xo + 80, yN, '의자 자리 60cm'); dim(x2 - 120, yN, x2 - 120, yN + 450, '무릎 45cm');
+      dim(x2 + 40, yS - 300, x2 + 40, yS, '무릎 30cm');
+      dim(xo, yN - 640, x2, yN - 640, '코너 자리 63cm(1석)'); dim(xo + 80, yN - 600, xo + 80, yN, '의자 자리 60cm'); dim(x2 - 120, yN, x2 - 120, yN + 300, '무릎 30cm');
       dim(x2, 4500, 4250, 4500, '옆 통로 68cm');
       if (!KLC) dim(2190, KSW ? 3570 : 3570, 2190, yN, '틈 60cm');
     } else if (q === 'kL' || q === 'table' || q === 'kline') { if (q === 'table') { dim(2100, 5150, 3700, 5150, '식탁 1,600'); dim(3700, 4570, 4250, 4570, '옆 통로 55cm'); }
