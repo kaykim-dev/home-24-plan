@@ -1354,9 +1354,9 @@ function foreLounge(mode) { // 12/13 케이: 한샘 포레 컴포트 라운지�
     bench(D, YW - D, D + 1650, YW, 'S', null); bench(0, YW - 1146, D, YW, 'W', 'a1'); // 벤치 1650(창) + 코너 벤치(서쪽 벽, 옆 쿠션이 창 쪽 끝)
     const ty2 = YW - D - 30, ty1 = ty2 - 750, tx1 = D + 20, cx = tx1 + 795, cy = (ty1 + ty2) / 2;
     table(cx, cy, 'x'); for (const x of [cx - 400, cx + 400]) woodChair(x, ty1 - 230, 'S', wd); pendant(cx, cy, 1450, '#e9e2d5', 'dome');
-    dim(D, YW + 150, D + 1650, YW + 150, '벤치 1,650'); dim(-160, YW - 1146, -160, YW, '코너 벤치 1,146'); dim(D + 1650 + 60, YW - D, D + 1650 + 60, YW, '깊이 630');
+    dim(D, YW + 150, D + 1650, YW + 150, '벤치 1,650'); dim(-160, YW - 1146, -160, YW, '코너 벤치 1,146'); dim(D + 250, YW - D, D + 250, YW, '깊이 630');
     dim(tx1, ty1 - 560, tx1 + 1590, ty1 - 560, '식탁 1,590(높이 650)'); dim(tx1 - 130, ty1, tx1 - 130, ty2, '750');
-    dim(D + 1650, YW - 300, 2516, YW - 300, '세탁기 앞 24cm');
+    dim(D + 1650, YW - 150, 2516, YW - 150, '세탁기 앞 24cm');
     return;
   }
   const YC = YW - D, YB = YC - 1650;
