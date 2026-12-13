@@ -12,7 +12,7 @@ const TY2 = 2341 - KFS, FY2 = 4170 - KFS;
 //   주방 A 지금 안 / B 일자(냉장고장 서쪽 벽 창 쪽 끝, 조리대 동쪽 한 줄, 식탁 주방 끝) / C 손그림 ㄱ자(창 벽 전체 냉장고장, 서쪽 싱크·조리대·인덕션 + 연장 아일랜드, 식탁 동쪽)
 //   거실 A 지금 안 / B 세탁기 거실 창가 동쪽(문 서쪽) + 거실 식탁·아기 책장·서재 책장 뺌 + 소파 2,900×1,350
 const WASHL = true; // 12/12 케이 확정: 세탁기는 거실·안방 확장부 사이(비내력벽 트고 걸침, 1/3 안방·2/3 거실), 모든 시안 공통
-let KLI = false, KLINE = false, KL2 = false, KLD = false, KLX = '', KNEW = false, LIVNEW = false;
+let KSW = false, KLI = false, KLINE = false, KL2 = false, KLD = false, KLX = '', KNEW = false, LIVNEW = false;
 const ISLQ = (() => { const v = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('island') : null; return v === null ? 'table' : v; })(); // 12/11 케이 "여기에 넣어줘": 기본 = 식탁 1,600×800 안. ?island=bar = 아일랜드 안, ?island=0 = 없음 // 'table' = 지금 쓰는 식탁 1,600×800을 아일랜드 자리로
 let root;
 export const CEIL_ONLY = [];
@@ -22,20 +22,17 @@ const CUR_SEGS = [];
 const CUR_LAYOUT = { win: false, sofa: false, dresser: false };
 // 11/5 케이: 아이방 배치안 여러 개(침대·서랍장을 실제로 옮겨 보기). 서랍장(1000×500×1120)은 모든 안에 무조건 들어감
 // 11/22 케이 확정: 아이방1 B, 아이방2 C, 중문 B
-export const KIDS = { k1: 'B', k2: 'C', jm: 'B', kc: 'A', lv: 'A' };
+export const KIDS = { k1: 'B', k2: 'C', jm: 'B', kc: 'A', lv: 'A', dn: 'A' };
 { const sp = typeof location !== 'undefined' ? new URLSearchParams(location.search) : null; // 예전 주소(?kitchen=line|L, ?living=new)도 그대로 열리게
-  if (sp) { const k = sp.get('kitchen'); if (k === 'line') KIDS.kc = 'B'; else if (k === 'L') KIDS.kc = 'C'; if (sp.get('living') === 'new') KIDS.lv = 'B'; } }
+  if (sp) { const k = sp.get('kitchen'); /* 12/13: 창가 냉장고 안(일자·ㄱ자) 폐기 → 옛 주소는 기본 */ if ((sp.get('kc') || '').toUpperCase() === 'I') KIDS.dn = 'B'; if (sp.get('living') === 'new') KIDS.lv = 'B'; } }
 export const KIDS_PLANS = {
-  kc: {
-    A: ['지금 안', '냉장고장은 서쪽 벽 가운데, 싱크는 창 아래 ㄱ자, 식탁(1,600×800)은 냉장고장 끝 복도 쪽.'],
-    B: ['일자 주방', '냉장고·냉동고·김치냉장고장을 서쪽 벽 창 쪽 끝으로 밀고, 조리대는 동쪽 한 줄(싱크를 창 쪽 끝으로), 홈카페장은 냉장고장 뒤, 식탁은 세로로 주방 끝 가운데(벽 벤치 + 양 끝 의자). 냉장고 앞 81cm, 식탁 옆~욕실 벽 73cm. 창은 왼쪽 14cm만 가림.'],
-    C: ['손그림 ㄱ자 + 연장 아일랜드', '창 벽 전체를 냉장고장으로 막고(슬림장 28cm + 냉장고·냉동고·김치냉장고 61cm씩), 서쪽 긴 벽에 싱크→조리대→인덕션, 끝에서 꺾인 연장 아일랜드 1.3m, 식탁은 동쪽. 조리대 바로 앞 냉장고 문이 상판에 걸려 조리대를 54cm 띄움. 조리대~식탁 66cm, 식탁 끝이 아이방2 문 앞 17cm 걸침. 홈카페장 자리 없음.'],
-    D: ['ㄴ자(일자 + 끝에서 꺾음, 중문 E안과 같이)', '중문을 거실 쪽 벽(E안)으로 옮기면 지금 중문 쪽이 벽이 되니, 서쪽 조리대를 복도 쪽으로 일자로 길게 빼고(약 3.5m) 끝에서 동쪽으로 꺾어 ㄴ자(꺾인 발 56cm). 끝 서쪽은 30cm 돌출 + 바 의자 2. 주방 들어가는 길: 꺾인 발 옆 75cm → 식탁 아래 빈 자리 → 조리대와 식탁 사이 66cm. 아이방1 문 앞 79cm. 냉장고장·식탁은 C안과 같음.'],
-    E: ['길게 + 식탁 A자리: 맞은편 조리대+상부장', '창 벽 전체 냉장고장 + 서쪽 조리대 일자 2.3m(싱크→조리대→인덕션, 꺾지 않음) + 식탁은 지금 안(A)처럼 냉장고장 끝 복도 쪽. 맞은편(옛 식탁 자리, 동쪽 벽 1.41m, 냉장고 문 열 자리 60cm 비움)을 조리대(깊이 60) + 상부장으로. 양쪽 조리대 사이 통로 92cm. 전자레인지·밥솥은 맞은편 조리대 위.'],
-    F: ['길게 + 식탁 A자리: 맞은편 조리대만(상부장 없음)', '창 벽 전체 냉장고장 + 서쪽 조리대 일자 2.3m(싱크→조리대→인덕션, 꺾지 않음) + 식탁은 지금 안(A)처럼 냉장고장 끝 복도 쪽. 맞은편(옛 식탁 자리, 동쪽 벽 1.41m, 냉장고 문 열 자리 60cm 비움)을 조리대만 두고 위는 벽 그대로 + 얇은 선반 1줄. 덜 답답하고 창이 막힌 주방이 넓어 보임. 통로 92cm.'],
-    G: ['길게 + 식탁 A자리: 맞은편 키큰장', '창 벽 전체 냉장고장 + 서쪽 조리대 일자 2.3m(싱크→조리대→인덕션, 꺾지 않음) + 식탁은 지금 안(A)처럼 냉장고장 끝 복도 쪽. 맞은편(옛 식탁 자리, 동쪽 벽 1.41m, 냉장고 문 열 자리 60cm 비움)을 바닥부터 천장까지 키큰장(깊이 60, 문 3짝). 수납 최대, 작업대는 서쪽 한 줄뿐. 통로 92cm.'],
-    H: ['길게 + 식탁 A자리: 맞은편 키큰장 + 홈카페 니치', '창 벽 전체 냉장고장 + 서쪽 조리대 일자 2.3m(싱크→조리대→인덕션, 꺾지 않음) + 식탁은 지금 안(A)처럼 냉장고장 끝 복도 쪽. 맞은편(옛 식탁 자리, 동쪽 벽 1.41m, 냉장고 문 열 자리 60cm 비움)을 키큰장인데 가운데(90~165cm)를 열어 홈카페 니치(커피머신·간접등). 아래·위는 문 닫는 장. 통로 92cm.'],
-    I: ['지금 안 + 식탁 자리에 아일랜드(끊긴 ㄴ자)', '주방은 지금 안(A) 그대로(냉장고장 서쪽 벽, 싱크 창 아래, 인덕션 동쪽). 식탁 대신 그 자리에 아일랜드 1,400×700: 냉장고장 끝에서 60cm 띄워 끊긴 ㄴ자, 주방 쪽은 수납장(우드 문), 복도 쪽은 상판 26cm 내밀어 바 의자 3. 양 끝은 상판과 같은 흰 옆판으로 덮어 현관에서 다리가 안 보임. 옆 통로 68cm, 중문 여는 자리 안 걸림. 레퍼런스: 이케아 쇼룸(12/13 케이 사진).'],
+  kc: { // 12/13 케이: 창가 냉장고 안(B~H)은 구조상 불가(싱크 밑 분배기·하수)라 뺌 → 냉장고 왼쪽/오른쪽 2개. 창 위 상부장은 모든 안(확정)
+    A: ['냉장고 왼쪽(지금 안)', '냉장고·냉동고·김치냉장고장은 왼쪽(서쪽) 벽, 싱크는 창 아래 그대로, 인덕션은 오른쪽(동쪽) 조리대. 창 위 상부장(확정).'],
+    B: ['냉장고 오른쪽', '냉장고장(1.83m)을 오른쪽(동쪽) 벽으로, 조리대는 왼쪽(서쪽) 벽 일자 3.3m(식세기·도마·인덕션·커피머신·전자레인지), 싱크는 창 아래 그대로(배관 못 옮김), 건조대는 창 쪽 오른쪽 구석. 실장님 12/12 스케치업 안. 통로는 A와 같은 약 82cm. 창 위 상부장(확정).'],
+  },
+  dn: {
+    A: ['식탁', '지금 쓰는 식탁 1,600×800을 냉장고장(또는 조리대) 끝 복도 쪽에, 벤치 + 의자 2.'],
+    B: ['아일랜드(끊긴 ㄴ자)', '식탁 대신 그 자리에 아일랜드 1,400×700. 주방 쪽 끝과 60cm 띄워 끊긴 ㄴ자, 주방 쪽은 수납장(우드 문), 복도 쪽은 상판 26cm 내밀어 바 의자 3. 양 끝 흰 옆판(현관에서 다리 안 보임). 옆 통로 68cm, 중문 여는 자리 안 걸림. 레퍼런스: 이케아 쇼룸(12/13 케이 사진).'],
   },
   lv: {
     A: ['지금 안', '세탁기(확정)는 거실·안방 확장부 사이 벽 자리에 걸쳐(2/3 거실, 1/3 안방), 문은 거실 쪽. 거실 창가 다이닝 소파, 동쪽 벽 아기 책장, 서재는 책상만.'],
@@ -727,7 +724,7 @@ function readingNook(x1, y1, x2, y2, T) { // 창가 쿠션 벤치 + 책 (앞면 
 }
 
 export function buildHouse(scene, T, V) {
-  KLI = KIDS.kc === 'I'; KLINE = KIDS.kc === 'B'; KLD = KIDS.kc === 'D'; KLX = 'EFGH'.includes(KIDS.kc) ? KIDS.kc : ''; KL2 = KIDS.kc === 'C' || KLD || !!KLX; KNEW = KLINE || KL2; LIVNEW = KIDS.lv === 'B';
+  KSW = KIDS.kc === 'B'; KLI = KIDS.dn === 'B'; KLINE = false; KLD = false; KLX = ''; KL2 = false; KNEW = KSW; // 12/13: 옛 B~H(창가 냉장고)는 끔 LIVNEW = KIDS.lv === 'B';
   LABELS[7][0] = LIVNEW ? '거실' : '식탁'; LABELS[8][0] = WASHL ? '세탁기' : '세탁 부스'; LABELS[8][1] = WASHL ? 2950 : 6000; LABELS[8][2] = WASHL ? 9300 : 10000; LABELS[10][0] = LIVNEW ? '소파' : '아기 책장'; LABELS[10][1] = LIVNEW ? 2400 : 2900;
   if (root) { scene.remove(root); root.traverse(o => { if (o.geometry) o.geometry.dispose(); }); }
   root = new THREE.Group(); scene.add(root); CEIL_ONLY.length = 0; LIGHT_PLAN.length = 0; WALLS.length = 0; SKY.length = 0;
@@ -901,14 +898,15 @@ export function buildHouse(scene, T, V) {
   if (!V.headPanel) { sconce(3290, 7090, 1300, 1, 0); sconce(3290, 9130, 1300, 1, 0); } // 안방 침대 양옆 벽등(헤드월 컨셉은 이미 있음)
 
   // ---------- 주방 ----------
+  const EASTR = !KL2 && !KSW; // 동쪽(오른쪽) 조리대 줄이 있는 안 = A
   const K = T.klow, kWood = !!T.kWood, kH = T.khandle || 'groove';
   if (!KNEW) { const g = grp((2340 + 3855) / 2, (263 + 863) / 2, 'S'); cabinet(g, 3855 - 2340, 600, 0, 870, { color: K, drawers: [290, 290, 190], drawerCols: 3, handle: kH, wood: kWood }); }
-  if (!KL2) { const g = grp((3855 + 4455) / 2, (263 + 3010) / 2, 'W'); cabinet(g, 3010 - 263, 600, 0, 870, { color: K, doors: 5, handle: kH, wood: kWood }); }
-  if (KLINE) countertop(3835, 253, 4465, 3025, 870, T.ctop); else if (!KL2) { countertop(2330, 253, 4465, 885, 870, T.ctop); countertop(3835, 885, 4465, 3025, 870, T.ctop); }
+  if (EASTR) { const g = grp((3855 + 4455) / 2, (263 + 3010) / 2, 'W'); cabinet(g, 3010 - 263, 600, 0, 870, { color: K, doors: 5, handle: kH, wood: kWood }); }
+  if (KLINE) countertop(3835, 253, 4465, 3025, 870, T.ctop); else if (EASTR) { countertop(2330, 253, 4465, 885, 870, T.ctop); countertop(3835, 885, 4465, 3025, 870, T.ctop); }
   // 벽 타일 (상판~상부장)
   const spl = M(T.splash || '#f1efea', { rough: 0.18 });
-  if (!KNEW) { B(2340, 263, 2900, 275, 900, 1500, spl); B(2900, 263, 3820, 275, 900, 1100, spl); } if (!KL2) { B(3820, 263, 4455, 275, 900, 1500, spl); B(3820, 263, 4105, 275, 1500, 2140, spl); }
-  if (!KL2) B(4443, 275, 4455, 3010, 900, 1500, spl);
+  if (!KNEW) { B(2340, 263, 2900, 275, 900, 1500, spl); B(2900, 263, 3820, 275, 900, 1100, spl); } if (EASTR) { B(3820, 263, 4455, 275, 900, 1500, spl); B(3820, 263, 4105, 275, 1500, 2140, spl); }
+  if (EASTR) B(4443, 275, 4455, 3010, 900, 1500, spl);
   // 싱크 960 (키큰장 앞면 2840과 코너 3855 사이)
   if (!KNEW) {
   B(2880, 330, 3840, 794, 885, 902, M('#a9b0b6', { rough: 0.35, metal: 0.8 }), 6);
@@ -923,13 +921,13 @@ export function buildHouse(scene, T, V) {
     const fm = T.faucet === 'brass' ? M('#b8955a', { rough: .3, metal: .9 }) : METAL(); cyl(4410, 810, 900, 960, 28, 28, fm); cyl(4410, 810, 960, 1280, 13, 13, fm); B(4200, 800, 4410, 820, 1262, 1280, fm, 4); cyl(4210, 810, 1220, 1262, 14, 14, fm);
   }
   // 오른쪽 상부장: 창 쪽으로 튀어나온 코너장 없이, 오른쪽 벽 깊이(350) 그대로 창벽~끝까지 일자
-  if (!KL2) { const g = grp(4280, (263 + 3010) / 2, 'W'); cabinet(g, 3010 - 263, 350, 1500, CEIL - 1500, { color: T.kup, doors: 5, handle: 'none', toe: 0, wood: !!T.kupWood }); }
-  if (!KL2) B(4105, 1930, 4440, 2510, 1480, 1500, M('#cfd2d5', { metal: .6, rough: .3 })); // 슬라이드 후드 (11/3: 인덕션 따라 이동)
-  if (!KL2) for (const [x1, y1, x2, y2] of [[4110, 275, 4125, 3000]]) B(x1, y1, x2, y2, 1490, 1496, M('#fff8e8', { emissive: '#fff1d0', ei: 1.6 })).userData.wall = true;
+  if (EASTR) { const g = grp(4280, (263 + 3010) / 2, 'W'); cabinet(g, 3010 - 263, 350, 1500, CEIL - 1500, { color: T.kup, doors: 5, handle: 'none', toe: 0, wood: !!T.kupWood }); }
+  if (EASTR) B(4105, 1930, 4440, 2510, 1480, 1500, M('#cfd2d5', { metal: .6, rough: .3 })); // 슬라이드 후드 (11/3: 인덕션 따라 이동)
+  if (EASTR) for (const [x1, y1, x2, y2] of [[4110, 275, 4125, 3000]]) B(x1, y1, x2, y2, 1490, 1496, M('#fff8e8', { emissive: '#fff1d0', ei: 1.6 })).userData.wall = true;
   if (!KNEW) B(2830, 275, 2840, 850, 1640, 1646, M('#fff8e8', { emissive: '#fff1d0', ei: 1.6 })).userData.wall = true; // 건조대 위 조명
   // 인덕션 (11/3 케이: 싱크에서 더 멀리, 오른쪽 하부장 4번째 칸 위. 2번째 칸은 식세기)
-  if (!KL2) B(3940, 1930, 4400, 2510, 900, 907, M('#111111', { rough: 0.1 }), 4);
-  if (!KL2) for (const [x, y, r] of [[4060, 2070, 95], [4260, 2070, 80], [4160, 2350, 110]]) { const t = addMesh(new THREE.TorusGeometry(r * S, 0.0015, 4, 40), M('#555')); t.rotation.x = Math.PI / 2; t.position.set(x * S, 0.909, y * S); }
+  if (EASTR) B(3940, 1930, 4400, 2510, 900, 907, M('#111111', { rough: 0.1 }), 4);
+  if (EASTR) for (const [x, y, r] of [[4060, 2070, 95], [4260, 2070, 80], [4160, 2350, 110]]) { const t = addMesh(new THREE.TorusGeometry(r * S, 0.0015, 4, 40), M('#555')); t.rotation.x = Math.PI / 2; t.position.set(x * S, 0.909, y * S); }
   // 상판 소품
   if (!KNEW) { B(3950, 2620, 4300, 2900, 900, 925, M(T.table, { tex: 'grain' }), 8); cyl(4370, 2680, 900, 1080, 45, 45, M('#e9e4da', { rough: .3 })); cyl(4370, 2800, 900, 1000, 35, 35, M('#c9b49a', { rough: .3 })); } else if (KLINE) { B(3950, 1380, 4300, 1660, 900, 925, M(T.table, { tex: 'grain' }), 8); cyl(4370, 1450, 900, 1080, 45, 45, M('#e9e4da', { rough: .3 })); }
   // 전자레인지: 11/3 케이 → 싱크 오른쪽 ㄱ자 코너 구석으로 밀어 넣음(작업대를 넓게) + 전용 콘센트
@@ -937,9 +935,36 @@ export function buildHouse(scene, T, V) {
   if (!KNEW) { B(3935, 285, 4435, 695, 900, 1190, M('#dcdfe2', { rough: 0.35, metal: .4 }), 10);
   B(3975, 695, 4305, 701, 930, 1160, M('#1d1d1d', { rough: .1 }), 3); B(4335, 695, 4405, 701, 950, 1150, M('#b9bec3', { metal: .6 }), 3); }
   else if (KLINE) { B(4025, 2560, 4435, 3000, 900, 1190, M('#dcdfe2', { rough: 0.35, metal: .4 }), 10); B(4019, 2600, 4025, 2900, 930, 1160, M('#1d1d1d', { rough: .1 }), 3); B(4019, 2920, 4025, 2980, 950, 1150, M('#b9bec3', { metal: .6 }), 3); } // 일자안: 전자레인지는 조리대 끝(통로 쪽)
-  if (!KL2) B(4440, 820, 4443, 900, 1250, 1320, M('#f4f4f2', { rough: .3 })).userData.skip = true;
+  if (EASTR) B(4440, 820, 4443, 900, 1250, 1320, M('#f4f4f2', { rough: .3 })).userData.skip = true;
   // 식기세척기(빌트인, 문은 하부장과 같은 면): 11/3 케이 → 한 칸 더 오른쪽 y1330~1930(인덕션 바로 앞 칸)
-  if (!KL2) { B(3851, 1330, 3856, 1930, 100, 860, M(darker(K, .97), { rough: .5 }), 2).userData.skip = true; B(3849, 1360, 3852, 1900, 800, 840, M('#2b2b2b', { rough: .3 }), 3).userData.skip = true; }
+  if (EASTR) { B(3851, 1330, 3856, 1930, 100, 860, M(darker(K, .97), { rough: .5 }), 2).userData.skip = true; B(3849, 1360, 3852, 1900, 800, 840, M('#2b2b2b', { rough: .3 }), 3).userData.skip = true; }
+  // 12/13 케이 확정: 창 위 상부장(모든 안). 깊이 350, 바닥 1,800(창은 상판~1.8m 보임)
+  if (!KNEW) cabinet(grp((2840 + 4105) / 2, 438, 'S'), 4105 - 2840, 350, 1800, CEIL - 1800, { color: T.kup, doors: 3, handle: 'none', toe: 0, wood: !!T.kupWood });
+  if (KSW) { // 12/13 케이: 냉장고 오른쪽 안(실장님 12/12 스케치업). 싱크는 창 아래 그대로, 서쪽 벽 조리대 일자, 동쪽 벽 냉장고장
+    const yW = 3570, fm = T.faucet === 'brass' ? M('#b8955a', { rough: .3, metal: .9 }) : METAL();
+    cabinet(grp(2640, (263 + yW) / 2, 'E'), yW - 263, 600, 0, 870, { color: K, doors: 6, handle: kH, wood: kWood });
+    cabinet(grp((2940 + 4455) / 2, 563, 'S'), 4455 - 2940, 600, 0, 870, { color: K, drawers: [290, 290, 190], drawerCols: 3, handle: kH, wood: kWood });
+    countertop(2330, 253, 4465, 885, 870, T.ctop); countertop(2330, 885, 2950, yW + 10, 870, T.ctop);
+    B(2340, 275, 2352, yW, 900, 1500, spl); B(2340, 263, 2900, 275, 900, 1500, spl); B(2900, 263, 3820, 275, 900, 1100, spl); B(3820, 263, 4455, 275, 900, 1800, spl);
+    B(2880, 330, 3840, 794, 885, 902, M('#a9b0b6', { rough: 0.35, metal: 0.8 }), 6); B(2900, 350, 3820, 774, 880, 903, M('#8e969d', { rough: 0.4, metal: 0.7 }), 10); // 싱크(그대로)
+    cyl(3360, 300, 900, 960, 28, 28, fm); cyl(3360, 300, 960, 1280, 13, 13, fm); B(3350, 300, 3370, 500, 1262, 1280, fm, 4); cyl(3360, 490, 1220, 1262, 14, 14, fm);
+    dishRack(3900, 300, 4400, 780, 900); // 건조대: 창 쪽 오른쪽 구석(냉장고장 옆)
+    B(2940, 930, 2945, 1530, 100, 860, M(darker(K, .97), { rough: .5 }), 2).userData.skip = true; B(2944, 960, 2947, 1500, 800, 840, M('#2b2b2b', { rough: .3 }), 3).userData.skip = true; // 식세기
+    B(2420, 1100, 2780, 1380, 900, 925, M(T.table, { tex: 'grain' }), 8); // 도마
+    B(2400, 1900, 2860, 2480, 900, 907, M('#111111', { rough: 0.1 }), 4); // 인덕션
+    for (const [x, y, r] of [[2540, 2040, 95], [2540, 2330, 80], [2740, 2190, 110]]) { const t = addMesh(new THREE.TorusGeometry(r * S, 0.0015, 4, 40), M('#555')); t.rotation.x = Math.PI / 2; t.position.set(x * S, 0.909, y * S); }
+    B(2355, 1900, 2690, 2480, 1480, 1500, M('#cfd2d5', { metal: .6, rough: .3 })); // 후드
+    B(2420, 2650, 2720, 2960, 900, 1260, M('#2b2b2b', { rough: .3, metal: .4 }), 12); // 커피머신
+    B(2385, 3080, 2795, 3520, 900, 1190, M('#dcdfe2', { rough: 0.35, metal: .4 }), 10); B(2795, 3120, 2801, 3420, 930, 1160, M('#1d1d1d', { rough: .1 }), 3); // 전자레인지(끝)
+    cabinet(grp(2515, (613 + yW) / 2, 'E'), yW - 613, 350, 1500, CEIL - 1500, { color: T.kup, doors: 6, handle: 'none', toe: 0, wood: !!T.kupWood }); // 서쪽 상부장
+    B(2675, 630, 2690, yW - 20, 1490, 1496, M('#fff8e8', { emissive: '#fff1d0', ei: 1.6 })).userData.wall = true;
+    cabinet(grp((2340 + 4455) / 2, 438, 'S'), 4455 - 2340, 350, 1800, CEIL - 1800, { color: T.kup, doors: 5, handle: 'none', toe: 0, wood: !!T.kupWood }); // 창 위 상부장
+    const fy0 = 890, fy1 = fy0 + 1829, hm = T.khandle === 'brass' ? M('#b8955a', { rough: .3, metal: .9 }) : METAL();
+    cabinet(grp(4105, (fy0 + fy1) / 2, 'W'), 1829, 700, 0, 1880, { color: T.fridge, doors: 3, handle: 'none', toe: 0, gloss: !T.fridgeWood, wood: !!T.fridgeWood });
+    for (const y of [fy0 + 600, fy0 + 1210, fy0 + 1820]) B(3733, y - 30, 3755, y - 15, 700, 1500, hm, 4);
+    cabinet(grp(4105, (fy0 + fy1) / 2, 'W'), 1829, 700, 1880, CEIL - 1880, { color: T.upper || T.kup, doors: 3, handle: 'none', toe: 0 });
+    cabinet(grp(4105, (fy1 + 3010) / 2, 'W'), 3010 - fy1, 700, 0, CEIL, { color: T.upper || T.kup, doors: 1, handle: 'none', toe: 0 }); // 끝 슬림장
+  }
   // 키큰장 변형
   const eastSide = (k) => { // E~H: 동쪽 벽 x3855~4455, y1600~3010 (냉장고 문 열 자리 y963~1600 비움, 아이방2 문 y3030 전까지)
     const y1 = 1600, y2 = 3010, cy = (y1 + y2) / 2, W = y2 - y1;
@@ -1007,7 +1032,7 @@ export function buildHouse(scene, T, V) {
     cabinet(grp(3540, 613, 'S'), 1830, 700, 0, 1880, { color: T.fridge, doors: 3, handle: 'none', toe: 0, gloss: !T.fridgeWood, wood: !!T.fridgeWood });
     for (const x of [2655, 3265, 3875]) B(x, 963, x + 16, 985, 700, 1500, hm, 4); // 손잡이: 모두 왼쪽(조리대 쪽)에서 당김 → 경첩은 오른쪽
     cabinet(grp(3540, 613, 'S'), 1830, 700, 1880, CEIL - 1880, { color: T.upper || T.kup, doors: 3, handle: 'none', toe: 0 }); }
-  else { const fy0 = KLINE ? 263 : TY2, fy1 = fy0 + 1829; // 일자안: 창 벽에 붙임(y263~2092)
+  else if (!KSW) { const fy0 = KLINE ? 263 : TY2, fy1 = fy0 + 1829; // 일자안: 창 벽에 붙임(y263~2092)
     const g = grp(2690, (fy0 + fy1) / 2, 'E'); cabinet(g, 1829, 700, 0, 1880, { color: T.fridge, doors: 3, handle: 'none', toe: 0, gloss: !T.fridgeWood, wood: !!T.fridgeWood });
     for (const y of [fy0 + 600, fy0 + 1210, fy0 + 1820]) B(3040, y - 30, 3062, y - 15, 700, 1500, T.khandle === 'brass' ? M('#b8955a', { rough: .3, metal: .9 }) : METAL(), 4);
     cabinet(grp(2690, (fy0 + fy1) / 2, 'E'), 1829, 700, 1880, CEIL - 1880, { color: T.upper || T.kup, doors: 3, handle: 'none', toe: 0 }); }
@@ -1065,7 +1090,7 @@ export function buildHouse(scene, T, V) {
       B(x1, tN, x1 + 30, tS, 0, 870, side); B(x2 - 30, tN, x2, tS, 0, 870, side);
       for (const sx of [x1 + 325, x1 + 975]) { stool(sx, tN + 60); stool(sx, tS - 60); } } } // 양쪽 2개씩 고르게, 반쯤 밀어 넣은 모습
   // 주방 창 블라인드
-  if (!KL2) for (let i = 0; i < 12; i++) B(2920, 190, 3800, 205, 1800 + i * 20, 1805 + i * 20, M('#f6f4ef', { rough: 0.8 }));
+  // (12/13: 창 위 상부장 확정 → 블라인드 뺌)
 
   // ---------- 전실 ----------
   // 11/2 케이: 신발장·분리수거장 높이선 통일(300 띄움 / 아래장 300~1,100 / 니치 1,100~1,400 / 위 장 1,400~천장)
@@ -1543,7 +1568,9 @@ export function audit() {
   // 사용 공간 (+ 붙박이장 앞 통로는 현재 구성대로)
   const ZONES = { ...USE_ZONES };
   Object.assign(ZONES, KZ); // 아이방 배치안별 사용 공간
-  if (WASHL) delete ZONES['팬트리 문 여는 자리']; // 12/12: 거실 팬트리장 자리에 세탁기
+  if (WASHL) delete ZONES['팬트리 문 여는 자리'];
+  if (KSW) { for (const k of ['싱크 앞 서는 자리(60cm)', '건조대 앞(손 닿는 자리)', '키큰장 문 열림(50cm)', '쿡탑 앞(60cm)', '식세기 문 여는 자리', '냉장고 문 열림(60cm)']) delete ZONES[k]; // 12/13 냉장고 오른쪽 안
+    Object.assign(ZONES, { '싱크 앞 서는 자리(60cm)': [2960, 900, 3740, 1490], '쿡탑 앞(60cm)': [2960, 1900, 3540, 2480], '식세기 문 여는 자리': [2960, 930, 3560, 1530], '냉장고 문 여는 자리': [3150, 900, 3740, 2710], '전자레인지 앞': [2960, 3080, 3560, 3520] }); } // 12/12: 거실 팬트리장 자리에 세탁기
   if (CUR_LAYOUT.win) { for (const k of ['식탁 의자 빼는 자리(옆)', '식탁 끝 의자 빼는 자리', '의자 뒤 거실 통로(책장 앞)']) delete ZONES[k]; ZONES['책장 앞 통로'] = [2420, 6000, 2720, 8300]; ZONES['창가 식탁 의자 빼는 자리'] = [775, 8230, 2175, 8480]; } for (const sg of CUR_SEGS) if (sg[0] === 'wd') ZONES[`붙박이장 앞(${sg[1]}~${sg[2]})`] = [5470, sg[1], 5995, sg[2]];
   root.traverse(o => {
     if (!o.isMesh || o.userData.wall || o.userData.door || o.userData.skip || SKY.includes(o)) return;
