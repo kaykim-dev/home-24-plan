@@ -1257,22 +1257,33 @@ export function buildHouse(scene, T, V) {
 }
 
 
-function vanityNook(y1, y2, T, mCab, mWood, hidden = false) { // 서서 쓰는 화장대(11/3 케이: 폭 100cm, 거울 장 오른쪽, 상판 900) + 아래 서랍 + 거울·조명 + 위 장. hidden=파우더룸
+function vanityNook(y1, y2, T, mCab, mWood, hidden = false) { // 화장대(11/3 케이: 폭 100cm, 거울 장 오른쪽) + 거울·조명 + 위 장. hidden=파우더룸
+  // 12/13 케이: 의자 넣고 앉는 화장대가 모든 시안 기본 → 상판 높이 750, 상판 밑 얇은 서랍 1단(폭 전체), 그 아래는 무릎 들어가는 빈칸, 앞에 화장대 의자
   const vm = M(mCab, { tex: mWood ? 'grainV' : undefined, rough: .5 }); const w = y2 - y1;
   B(6122, y1, 6622, y2, 2000, CEIL, vm, 3); B(6600, y1, 6622, y2, 0, 2000, vm);
   B(6022, y1, 6622, y1 + 20, 0, CEIL, vm); B(6022, y2 - 20, 6622, y2, 0, CEIL, vm);
-  { const g = grp(6372, (y1 + y2) / 2, 'W'); cabinet(g, w - 40, 500, 0, 880, { color: mCab, drawers: [260, 260, 260], drawerCols: 1, handle: 'groove', toe: 100, wood: mWood }); }
-  B(6112, y1 + 20, 6622, y2 - 20, 880, 910, M(T.vanityTop || T.ctop, { rough: .25 }), 4);
-  B(6590, y1 + 60, 6600, y2 - 60, 1000, 1950, M('#d5dee2', { rough: 0.05, metal: 0.2 }), 6);
-  B(6585, y1 + 40, 6600, y1 + 52, 1000, 1950, M('#fff3dc', { emissive: '#ffe6bf', ei: 2 })); B(6585, y2 - 52, 6600, y2 - 40, 1000, 1950, M('#fff3dc', { emissive: '#ffe6bf', ei: 2 }));
+  { const g = grp(6372, (y1 + y2) / 2, 'W', 600); cabinet(g, w - 40, 500, 0, 120, { color: mCab, drawers: [120], drawerCols: 1, handle: 'groove', toe: 0, wood: mWood }); } // 얇은 서랍(600~720)
+  B(6112, y1 + 20, 6622, y2 - 20, 720, 750, M(T.vanityTop || T.ctop, { rough: .25 }), 4); // 상판(높이 75cm)
+  B(6590, y1 + 60, 6600, y2 - 60, 820, 1950, M('#d5dee2', { rough: 0.05, metal: 0.2 }), 6); // 거울(앉아서 보이게 82cm부터)
+  B(6585, y1 + 40, 6600, y1 + 52, 820, 1950, M('#fff3dc', { emissive: '#ffe6bf', ei: 2 })); B(6585, y2 - 52, 6600, y2 - 40, 820, 1950, M('#fff3dc', { emissive: '#ffe6bf', ei: 2 }));
+  vanityChair(6250, (y1 + y2) / 2, 'E', T); // 안 쓸 땐 무릎 칸에 쏙 밀어 넣음(북쪽 장 거울 문 앞 비움)
   B(6122, y1 + 20, 6622, y2 - 20, 1985, 2000, M('#fff3dc', { emissive: '#ffe6bf', ei: 1 }));
-  for (let i = 0; i < 3; i++) cyl(6480 - (i % 2) * 50, y1 + 120 + i * 60, 910, 910 + 60 + i * 25, 16, 16, M(['#e8d3c0', '#2b2b2b', '#c9a77c'][i], { rough: .3 })).userData.skip = true;
-  B(6420, y2 - 220, 6570, y2 - 90, 910, 925, M('#b8955a', { metal: .8, rough: .3 }), 4).userData.skip = true;
+  for (let i = 0; i < 3; i++) cyl(6480 - (i % 2) * 50, y1 + 120 + i * 60, 750, 750 + 60 + i * 25, 16, 16, M(['#e8d3c0', '#2b2b2b', '#c9a77c'][i], { rough: .3 })).userData.skip = true;
+  B(6420, y2 - 220, 6570, y2 - 90, 750, 765, M('#b8955a', { metal: .8, rough: .3 }), 4).userData.skip = true;
   if (hidden) { // 포켓도어 1짝: 대부분 옆 포켓으로 밀어 넣은 모습(닫으면 장과 똑같이 보임)
     const dm = M(mCab, { tex: mWood ? 'grainV' : undefined, rough: .5 });
     B(6000, y2 - 20 - w * 0.35, 6020, y2 - 20, 20, CEIL - 20, dm, 2).userData.door = true;
     B(5998, y2 - 20 - w * 0.35 + 30, 6000, y2 - 20 - w * 0.35 + 42, 900, 1500, M('#3a3a3a')).userData.door = true;
   }
+}
+function vanityChair(cx, cy, facing, T) { // 12/13 케이: 화장대 의자(좌석 높이 450, 폭 420, 낮은 둥근 등받이), 화장대 밑으로 밀어 넣은 모습. 앞 = 로컬 +y
+  const g = grp(cx, cy, facing), wdm = M(T.desk || '#c9a77c', { tex: 'grain', rough: .5 }), fab = M('#e8e1d6', { tex: 'fabric', rough: .95 }), fabS = M('#e8e1d6', { tex: 'fabric', rough: .95, side: true }), up = new THREE.Vector3(0, 1, 0);
+  for (const [x, y] of [[-170, 160], [170, 160], [-160, -150], [160, -150]]) { const p0 = new THREE.Vector3(x * 1.12 * S, 0, y * 1.12 * S), p1 = new THREE.Vector3(x * S, 0.4, y * S), d = p1.clone().sub(p0);
+    const m = addMesh(new THREE.CylinderGeometry(0.014, 0.011, d.length(), 10), wdm, g); m.position.copy(p0.clone().add(p1).multiplyScalar(0.5)); m.quaternion.setFromUnitVectors(up, d.normalize()); }
+  B(-200, -185, 200, 205, 395, 410, wdm, 10, g); B(-210, -195, 210, 210, 410, 455, fab, 45, g); // 좌판 틀 + 방석
+  const bk = addMesh(new THREE.CylinderGeometry(0.21, 0.2, 0.2, 28, 1, true, Math.PI - 1.2, 2.4), fabS, g); bk.position.set(0, 0.6, 0.0); bk.rotation.x = -0.1; // 낮은 둥근 등받이
+  g.traverse(o => { o.userData.skip = true; }); // 화장대 밑에 들어가는 의자라 겹침 점검 제외
+  return g;
 }
 function slidingPartition(kind, T) { // 안방↔서재 3짝 슬라이딩 도어 (하리 아래 y9320~9390), 오른쪽 x4570~5172 열어 둔 모습
   const wood = M(T.sepWood || T.desk, { tex: 'grainV', rough: .45 });
